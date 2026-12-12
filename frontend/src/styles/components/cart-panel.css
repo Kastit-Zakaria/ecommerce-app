@@ -1,0 +1,143 @@
+/* Conteneur : couvre tout l'écran, la fenêtre est collée à droite */
+.cart-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Fond sombre (un clic dessus ferme le panier) */
+.cart-panel__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 17, 17, 0.5);
+}
+
+/* Fenêtre blanche, toute la hauteur de l'écran */
+.cart-panel__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.cart-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 16px 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.cart-panel__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+/* Bouton ✕ */
+.cart-panel__close {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.cart-panel__empty {
+    margin: 0;
+    padding: 64px 24px;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+/* Liste des produits */
+.cart-panel__list {
+    flex: 1;
+    margin: 0;
+    padding: 0 24px;
+    list-style: none;
+}
+
+.cart-panel__item {
+    display: flex;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.cart-panel__image {
+    flex-shrink: 0;
+    width: 88px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.cart-panel__details {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Nom du produit : bouton qui ouvre sa fiche */
+.cart-panel__name {
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.cart-panel__facts {
+    margin: 0;
+    font-size: 13px;
+}
+
+.cart-panel__fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+}
+
+.cart-panel__fact dt {
+    font-weight: 400;
+    color: var(--color-muted);
+}
+
+.cart-panel__fact dd {
+    margin: 0;
+}
+
+.cart-panel__fact--total dd {
+    font-weight: 600;
+}
+
+/* Total du panier */
+.cart-panel__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}

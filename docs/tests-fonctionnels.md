@@ -127,6 +127,37 @@ Prérequis : être connecté avec le compte de test (voir US4). Pour les scénar
 | TF-US7-15 | US7 | 1. Activer un lecteur d'écran (ou observer l'arbre d'accessibilité). 2. Examiner l'icône « Mon compte » connecté, puis provoquer l'échec de déconnexion du scénario précédent. | L'icône est annoncée comme bouton replié ou déplié, relié au panneau ; le panneau est une simple liste (pas de menu à flèches) ; le message d'erreur est annoncé sans que le focus quitte le panneau. | Bouton avec aria-expanded (« false » replié, « true » déplié) et aria-controls vers le panneau ; panneau en simple liste, sans rôle menu ; message d'erreur dans une zone d'alerte (role="alert"), focus resté dans le panneau. | OK |
 | TF-US7-16 | US7 | 1. Se déconnecter. 2. Examiner l'icône « Mon compte » à l'aide d'un lecteur d'écran (ou de l'arbre d'accessibilité). | L'icône annonce l'ouverture d'une fenêtre de dialogue (connexion) et n'indique pas d'état replié ou déplié. | Bouton avec aria-haspopup="dialog", sans aria-expanded ni aria-controls. | OK |
 
+## US9 — Ajouter un produit au panier
+
+Prérequis : panier vide (outils de développement F12 → Application → Stockage local → supprimer la clé « sera-panier », puis recharger). La connexion n'est pas nécessaire.
+
+| ID | US | Étapes | Résultat attendu | Résultat obtenu | Statut |
+|----|----|--------|------------------|-----------------|--------|
+| TF-US9-01 | US9 | 1. Ouvrir la fiche d'un produit qui a des tailles. | Le bouton « Ajouter au panier » est grisé et le message « Choisissez une taille pour ajouter cet article au panier. » s'affiche sous le bouton. | | |
+| TF-US9-02 | US9 | 1. Ouvrir la fiche d'un produit. 2. Cliquer sur une taille. | Le bouton « Ajouter au panier » devient actif et le message disparaît. | | |
+| TF-US9-03 | US9 | 1. Ouvrir la fiche d'un produit. 2. Choisir une taille. 3. Cliquer sur « Ajouter au panier ». | La fiche se ferme, le panier s'ouvre sur le côté droit et contient le produit (nom, taille choisie, quantité 1). La page ne se recharge pas. | | |
+| TF-US9-04 | US9 | 1. Ajouter un produit dans la taille M. 2. Fermer le panier. 3. Ajouter à nouveau le même produit en taille M. | Le panier contient une seule ligne pour ce produit, avec la quantité 2. | | |
+| TF-US9-05 | US9 | 1. Ajouter un produit en taille M. 2. Fermer le panier. 3. Ajouter le même produit en taille L. | Le panier contient deux lignes distinctes (M et L), chacune avec la quantité 1. | | |
+| TF-US9-06 | US9 | 1. Ouvrir la fiche d'un produit en rupture de stock (stock à 0 en base). | « Rupture de stock » est affiché ; le bouton « Ajouter au panier » reste grisé, même après le choix d'une taille, avec le message « Cet article est en rupture de stock. ». | | |
+| TF-US9-07 | US9 | 1. Ouvrir la fiche d'un produit au clavier. 2. Choisir une taille avec Tab puis Entrée. 3. Atteindre « Ajouter au panier » avec Tab et appuyer sur Entrée. | Le produit est ajouté ; le panier s'ouvre avec le focus dans sa fenêtre. À la fermeture du panier (Échap), le focus revient sur le bouton « Voir le produit » d'origine. | | |
+
+## US8 — Afficher le contenu du panier
+
+Prérequis : panier vide (voir US9), sauf mention contraire.
+
+| ID | US | Étapes | Résultat attendu | Résultat obtenu | Statut |
+|----|----|--------|------------------|-----------------|--------|
+| TF-US8-01 | US8 | 1. Cliquer sur l'icône sac (« Panier ») de l'en-tête. | Le panier s'ouvre sur le côté droit avec le message « Votre panier est vide. » ; aucun total n'est affiché. | | |
+| TF-US8-02 | US8 | 1. Ajouter un produit au panier. 2. Fermer le panier. 3. Aller sur « Qui sommes-nous », puis sur une page légale (ex. « Mentions légales »). 4. Sur chaque page, cliquer sur l'icône sac. | Le panier s'ouvre depuis chaque page avec le même contenu, sans changement de page ni rechargement. | | |
+| TF-US8-03 | US8 | 1. Ajouter deux fois le même produit (même taille). 2. Observer la ligne dans le panier. | La ligne affiche le nom du produit, la taille, la quantité (2), le prix unitaire et le total de la ligne (prix unitaire × 2), au format belge (ex. « 129,80 € »). | | |
+| TF-US8-04 | US8 | 1. Ajouter deux produits différents. 2. Observer le bas du panier. | « Total du panier » affiche la somme des totaux de ligne. | | |
+| TF-US8-05 | US8 | 1. Ajouter un produit. 2. Dans le panier, cliquer sur le nom du produit. | Le panier se ferme et la fiche du produit s'ouvre (nom, marque, prix, image). | | |
+| TF-US8-06 | US8 | 1. Ajouter des produits pour un total de 3 articles. 2. Observer l'icône sac. | Une pastille rouge affiche « 3 » sur l'icône ; un lecteur d'écran annonce « Panier, 3 articles ». Sans article, aucune pastille n'est affichée. | | |
+| TF-US8-07 | US8 | 1. Ouvrir le panier. 2. Le fermer avec Échap, puis le rouvrir et le fermer avec la croix, puis avec un clic sur le fond sombre. | Le panier se ferme dans les trois cas. Après Échap ou la croix, le focus revient sur l'icône sac. | | |
+| TF-US8-08 | US8 | 1. Ouvrir le panier. 2. Appuyer plusieurs fois sur Tab, puis sur Maj+Tab. | Le focus reste dans la fenêtre du panier (croix, noms des produits) et ne passe pas sur la page derrière ; la page derrière ne défile pas. | | |
+| TF-US8-09 | US8 | 1. Ajouter un produit. 2. Recharger la page (F5). 3. Ouvrir le panier. | Le panier contient toujours le produit, avec la même quantité. | | |
+| TF-US8-10 | US8 | 1. Ajouter un produit en tant que visiteur. 2. Se connecter, puis se déconnecter. 3. Ouvrir le panier. | Le panier garde son contenu à la connexion et à la déconnexion. | | |
+
 ## Obligations légales — pages légales
 
 | ID | US | Étapes | Résultat attendu | Résultat obtenu | Statut |

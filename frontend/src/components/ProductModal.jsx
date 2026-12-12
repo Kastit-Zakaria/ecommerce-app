@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import objApi from '../services/api';
 import fFormatPrice from '../utils/formatPrice';
 import useModalBehavior from '../hooks/useModalBehavior';
+import useCart from '../context/useCart';
 
 // ProductModal : fenêtre de détail d'un produit (image, marque, prix, tailles, stock)
 // Reçoit : intProductId (identifiant du produit à charger), fOnClose (fonction pour fermer le modal)
@@ -10,6 +11,7 @@ import useModalBehavior from '../hooks/useModalBehavior';
 const ProductModal = ({ intProductId, fOnClose }) => {
     const [objProduct, fSetObjProduct] = useState(null);
     const [intSelectedSize, fSetIntSelectedSize] = useState(null);
+    const { fAddItem, fOpenCart } = useCart();
 
     const objDialogRef = useRef(null);
 
@@ -28,6 +30,23 @@ const ProductModal = ({ intProductId, fOnClose }) => {
             });
     }, [intProductId]);
 
+    // fHandleAddToCart : ajoute le produit (dans la taille choisie) au panier, puis affiche le panier
+    // Reçoit : rien
+    // Renvoie : rien
+    // Pourquoi : US9, après le clic la fiche se ferme et le contenu du panier s'affiche
+    const fHandleAddToCart = () => {
+        let objSize = null;
+        objProduct.sizes.forEach((objCandidate) => {
+            if (objCandidate.id === intSelectedSize) {
+                objSize = objCandidate;
+            }
+        });
+
+        fAddItem(objProduct, objSize);
+        fOnClose();
+        fOpenCart();
+    };
+
     // 2. Choisir ce qu'on affiche
     let objContent;
     if (objProduct === null) {
@@ -36,6 +55,17 @@ const ProductModal = ({ intProductId, fOnClose }) => {
         let strStockLabel = 'En stock';
         if (objProduct.stock === 0) {
             strStockLabel = 'Rupture de stock';
+        }
+
+        // Le bouton « Ajouter au panier » reste grisé tant qu'une taille n'est pas choisie, ou si le produit est épuisé
+        let blAddDisabled = false;
+        let strAddHint = '';
+        if (objProduct.stock === 0) {
+            blAddDisabled = true;
+            strAddHint = 'Cet article est en rupture de stock.';
+        } else if (objProduct.sizes.length > 0 && intSelectedSize === null) {
+            blAddDisabled = true;
+            strAddHint = 'Choisissez une taille pour ajouter cet article au panier.';
         }
 
         objContent = (
@@ -73,9 +103,19 @@ const ProductModal = ({ intProductId, fOnClose }) => {
 
                     <p className="product-modal__stock">{strStockLabel}</p>
 
-                    <button type="button" className="product-modal__add" disabled>
+                    <button
+                        type="button"
+                        className="product-modal__add"
+                        disabled={blAddDisabled}
+                        aria-describedby="product-modal-add-hint"
+                        onClick={fHandleAddToCart}
+                    >
                         Ajouter au panier
                     </button>
+                    {/* Explique pourquoi le bouton est grisé (vide, donc masqué, quand il est utilisable) */}
+                    <p className="product-modal__hint" id="product-modal-add-hint">
+                        {strAddHint}
+                    </p>
                 </div>
             </div>
         );

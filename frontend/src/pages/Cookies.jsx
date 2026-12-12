@@ -8,13 +8,13 @@ import objCompany, { fFormatAddress } from '../config/company';
 // Pourquoi : expliquer quels cookies ou stockages sont utilisés, et pourquoi
 const Cookies = () => {
     return (
-        <LegalPage strTitle="Politique cookies" strUpdated="octobre 2026">
+        <LegalPage strTitle="Politique cookies" strUpdated="décembre 2026">
             <h2 className="legal-page__heading">Ce que nous utilisons</h2>
             <p>
                 À ce jour, le site n'utilise <strong>aucun cookie de mesure d'audience, de publicité ou de traçage</strong>,
                 et aucun service tiers déposant des cookies. Les polices sont hébergées sur notre propre site, sans
                 appel à des serveurs externes. Seul un cookie de session, strictement nécessaire, est déposé lorsque
-                vous vous connectez à votre compte.
+                vous vous connectez à votre compte ; votre panier est conservé dans le stockage local de votre navigateur.
             </p>
 
             <table className="legal-page__table">
@@ -33,6 +33,13 @@ const Cookies = () => {
                         <td>Stockage local du navigateur (localStorage)</td>
                         <td>Mémoriser votre choix concernant les cookies (accepté ou refusé)</td>
                         <td>Jusqu'à ce que vous l'effaciez ou modifiiez votre choix</td>
+                        <td>Strictement nécessaire : aucun consentement requis</td>
+                    </tr>
+                    <tr>
+                        <td>sera-panier</td>
+                        <td>Stockage local du navigateur (localStorage)</td>
+                        <td>Conserver le contenu de votre panier d'achats (articles, tailles, quantités) entre deux visites</td>
+                        <td>Jusqu'à ce que vous l'effaciez</td>
                         <td>Strictement nécessaire : aucun consentement requis</td>
                     </tr>
                     <tr>
