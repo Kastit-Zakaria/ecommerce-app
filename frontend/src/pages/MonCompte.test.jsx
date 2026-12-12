@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import MemberRoute from '../components/MemberRoute';
 import MonCompte from './MonCompte';
 import { AuthProvider } from '../context/AuthContext';
+import { CartProvider } from '../context/CartContext';
 import objApi from '../services/api';
 
 // Simulation d'axios : aucun appel réseau réel
@@ -36,19 +37,21 @@ const fRenderApp = (strPath) => {
     render(
         <MemoryRouter initialEntries={[strPath]}>
             <AuthProvider>
-                <Header objSelectedCategory={null} fOnSelectCategory={vi.fn()} />
-                <Routes>
-                    <Route path="/" element={<p>Page d'accueil</p>} />
-                    <Route path="/about" element={<p>Page à propos</p>} />
-                    <Route
-                        path="/mon-compte"
-                        element={
-                            <MemberRoute>
-                                <MonCompte />
-                            </MemberRoute>
-                        }
-                    />
-                </Routes>
+                <CartProvider>
+                    <Header objSelectedCategory={null} fOnSelectCategory={vi.fn()} />
+                    <Routes>
+                        <Route path="/" element={<p>Page d'accueil</p>} />
+                        <Route path="/about" element={<p>Page à propos</p>} />
+                        <Route
+                            path="/mon-compte"
+                            element={
+                                <MemberRoute>
+                                    <MonCompte />
+                                </MemberRoute>
+                            }
+                        />
+                    </Routes>
+                </CartProvider>
             </AuthProvider>
         </MemoryRouter>
     );

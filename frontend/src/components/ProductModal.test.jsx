@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProductModal from './ProductModal';
+import { CartProvider } from '../context/CartContext';
 import objApi from '../services/api';
 
 // Simulation d'axios : aucun appel réseau réel
@@ -28,7 +29,7 @@ describe('ProductModal', () => {
     it('affiche nom, marque, prix et image du produit', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
 
         expect(await screen.findByRole('heading', { name: 'Polo bleu' })).toBeInTheDocument();
         expect(screen.getByText('Marque Test')).toBeInTheDocument();
@@ -40,7 +41,7 @@ describe('ProductModal', () => {
     it("place le focus dans la fenêtre à l'ouverture", async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
 
         expect(screen.getByRole('dialog')).toHaveFocus();
     });
@@ -51,7 +52,7 @@ describe('ProductModal', () => {
         document.body.appendChild(objTrigger);
         objTrigger.focus();
 
-        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
         expect(objTrigger).not.toHaveFocus();
 
         unmount();
@@ -64,7 +65,7 @@ describe('ProductModal', () => {
         objApi.get.mockResolvedValue({ data: objProduct });
         const fOnClose = vi.fn();
 
-        render(<ProductModal intProductId={10} fOnClose={fOnClose} />);
+        render(<ProductModal intProductId={10} fOnClose={fOnClose} />, { wrapper: CartProvider });
         await screen.findByRole('heading', { name: 'Polo bleu' });
         await userEvent.keyboard('{Escape}');
 
@@ -76,7 +77,7 @@ describe('ProductModal', () => {
         const objOutside = document.createElement('button');
         document.body.appendChild(objOutside);
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
         await screen.findByRole('heading', { name: 'Polo bleu' });
 
         // Depuis la fenêtre (focus initial), Tab va sur le premier contrôle
@@ -96,7 +97,7 @@ describe('ProductModal', () => {
     it('garde le focus dans la fiche avec Maj+Tab, y compris depuis la fenêtre à l\'ouverture', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
         await screen.findByRole('heading', { name: 'Polo bleu' });
         expect(screen.getByRole('dialog')).toHaveFocus();
 
@@ -111,7 +112,7 @@ describe('ProductModal', () => {
     it('bloque le défilement de la page pendant l\'ouverture et le rétablit à la fermeture', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />, { wrapper: CartProvider });
         expect(document.body.style.overflow).toBe('hidden');
 
         unmount();
@@ -123,7 +124,7 @@ describe('ProductModal', () => {
         objApi.get.mockResolvedValue({ data: objProduct });
         const fOnClose = vi.fn();
 
-        render(<ProductModal intProductId={10} fOnClose={fOnClose} />);
+        render(<ProductModal intProductId={10} fOnClose={fOnClose} />, { wrapper: CartProvider });
         await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
         expect(fOnClose).toHaveBeenCalled();

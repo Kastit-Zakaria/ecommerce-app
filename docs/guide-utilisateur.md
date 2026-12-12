@@ -1,6 +1,6 @@
 # Guide utilisateur du site SERA
 
-Ce guide explique, pas à pas, comment utiliser le site de la boutique SERA : parcourir les collections, consulter un article, créer votre compte et vous connecter, consulter et modifier vos informations personnelles, vous déconnecter, s'inscrire à la newsletter et gérer vos choix en matière de cookies.
+Ce guide explique, pas à pas, comment utiliser le site de la boutique SERA : parcourir les collections, consulter un article, remplir et consulter votre panier, créer votre compte et vous connecter, consulter et modifier vos informations personnelles, vous déconnecter, s'inscrire à la newsletter et gérer vos choix en matière de cookies.
 
 ## Sommaire
 
@@ -8,13 +8,14 @@ Ce guide explique, pas à pas, comment utiliser le site de la boutique SERA : pa
 2. [Naviguer entre les catégories](#2-naviguer-entre-les-catégories)
 3. [Filtrer par type de vêtement](#3-filtrer-par-type-de-vêtement)
 4. [Consulter une fiche produit](#4-consulter-une-fiche-produit)
-5. [S'inscrire à la newsletter](#5-sinscrire-à-la-newsletter)
-6. [Créer un compte et se connecter](#6-créer-un-compte-et-se-connecter)
-7. [Le menu du compte](#7-le-menu-du-compte)
-8. [Consulter et modifier ses informations (Mon compte)](#8-consulter-et-modifier-ses-informations-mon-compte)
-9. [Se déconnecter](#9-se-déconnecter)
-10. [Gérer les cookies](#10-gérer-les-cookies)
-11. [Accéder aux pages légales](#11-accéder-aux-pages-légales)
+5. [Ajouter au panier et consulter son panier](#5-ajouter-au-panier-et-consulter-son-panier)
+6. [S'inscrire à la newsletter](#6-sinscrire-à-la-newsletter)
+7. [Créer un compte et se connecter](#7-créer-un-compte-et-se-connecter)
+8. [Le menu du compte](#8-le-menu-du-compte)
+9. [Consulter et modifier ses informations (Mon compte)](#9-consulter-et-modifier-ses-informations-mon-compte)
+10. [Se déconnecter](#10-se-déconnecter)
+11. [Gérer les cookies](#11-gérer-les-cookies)
+12. [Accéder aux pages légales](#12-accéder-aux-pages-légales)
 
 ---
 
@@ -23,7 +24,7 @@ Ce guide explique, pas à pas, comment utiliser le site de la boutique SERA : pa
 Le site SERA présente les collections de la boutique. La page d'accueil se lit de haut en bas :
 
 - **Le bandeau d'annonce**, tout en haut, rappelle les avantages de la boutique (livraison offerte dès 50 €, retours gratuits).
-- **L'en-tête** reste affiché en haut de l'écran pendant que vous faites défiler la page. Il contient le logo SERA et la liste des catégories.
+- **L'en-tête** reste affiché en haut de l'écran pendant que vous faites défiler la page. Il contient le logo SERA, la liste des catégories et, à droite, l'accès à votre compte et à votre panier.
 - **La vidéo d'ouverture** présente l'univers de la boutique.
 - **Les engagements SERA** résument la livraison, les retours, les moyens de paiement et le service client.
 - **« Nos univers »** présente chaque catégorie sous forme d'une grande image cliquable.
@@ -102,11 +103,47 @@ La fiche présente :
 
 Pour fermer la fiche, cliquez sur la croix en haut de la fenêtre, cliquez en dehors de la fenêtre (sur le fond sombre) ou appuyez sur la touche **Échap** de votre clavier.
 
-> **À savoir :** la commande en ligne n'est pas encore ouverte. Le bouton « Ajouter au panier » est donc grisé sur les fiches. Pour toute question sur un article, contactez la boutique via les coordonnées indiquées dans les [mentions légales](#11-accéder-aux-pages-légales).
+Depuis la fiche, vous pouvez aussi ajouter l'article à votre panier (voir la [section 5](#5-ajouter-au-panier-et-consulter-son-panier)).
 
 ---
 
-## 5. S'inscrire à la newsletter
+## 5. Ajouter au panier et consulter son panier
+
+Vous n'avez pas besoin de compte pour remplir votre panier.
+
+### Ajouter un article au panier
+
+1. Ouvrez la fiche de l'article (voir la [section 4](#4-consulter-une-fiche-produit)).
+2. Choisissez une **taille**. Tant qu'aucune taille n'est choisie, le bouton **« Ajouter au panier »** est grisé et le message « Choisissez une taille pour ajouter cet article au panier. » s'affiche en dessous. Les articles sans taille (par exemple certains accessoires) peuvent être ajoutés directement.
+3. Cliquez sur **« Ajouter au panier »**. La fiche se ferme et votre panier s'ouvre aussitôt, sur le côté droit de l'écran.
+
+Si l'article est déjà dans votre panier **dans la même taille**, sa quantité augmente de 1. Le même article dans une autre taille forme une ligne séparée.
+
+Un article en rupture de stock ne peut pas être ajouté : le bouton reste grisé avec le message « Cet article est en rupture de stock. ».
+
+### Consulter son panier
+
+Cliquez sur l'icône **sac** en haut à droite de l'en-tête, depuis n'importe quelle page du site. Une pastille rouge sur l'icône indique le nombre d'articles dans votre panier.
+
+Pour chaque article, le panier affiche :
+
+- la **photo** et le **nom** de l'article ;
+- la **taille** choisie ;
+- la **quantité** ;
+- le **prix unitaire** ;
+- le **total** de la ligne (prix unitaire × quantité).
+
+Le **total du panier** est affiché en bas. Si votre panier ne contient rien, le message « Votre panier est vide. » s'affiche.
+
+Cliquez sur le **nom d'un article** pour rouvrir sa fiche.
+
+Pour fermer le panier, cliquez sur la croix, cliquez en dehors de la fenêtre (sur le fond sombre) ou appuyez sur **Échap**.
+
+> **À savoir :** votre panier est conservé dans votre navigateur. Vous le retrouvez si vous rechargez la page ou revenez plus tard sur le site, depuis le même ordinateur et le même navigateur. La validation de la commande et le paiement en ligne ne sont pas encore ouverts : pour toute question sur un article, contactez la boutique via les coordonnées indiquées dans les [mentions légales](#12-accéder-aux-pages-légales).
+
+---
+
+## 6. S'inscrire à la newsletter
 
 La newsletter vous permet de recevoir les nouveautés en avant-première. Le formulaire se trouve en haut du pied de page, sous le titre **« Les nouveautés en avant-première »**.
 
@@ -133,7 +170,7 @@ Vos données sont utilisées uniquement pour l'envoi de la newsletter. Pour conn
 
 ---
 
-## 6. Créer un compte et se connecter
+## 7. Créer un compte et se connecter
 
 ### Créer un compte
 
@@ -198,16 +235,16 @@ Après un identifiant ou un mot de passe incorrect, le champ « Mot de passe » 
 
 ![Connexion refusée : « Email ou mot de passe incorrect »](images/connexion-erreur.png)
 
-Vous pouvez fermer la fenêtre de connexion ou d'inscription avec la croix ✕, en cliquant à côté de la fenêtre ou avec la touche Échap. Au clavier, la touche Tab fait circuler le focus uniquement dans la fenêtre. Une fois connecté(e), l'icône « Mon compte » n'ouvre plus la fenêtre de connexion : elle ouvre le [menu du compte](#7-le-menu-du-compte).
+Vous pouvez fermer la fenêtre de connexion ou d'inscription avec la croix ✕, en cliquant à côté de la fenêtre ou avec la touche Échap. Au clavier, la touche Tab fait circuler le focus uniquement dans la fenêtre. Une fois connecté(e), l'icône « Mon compte » n'ouvre plus la fenêtre de connexion : elle ouvre le [menu du compte](#8-le-menu-du-compte).
 
 ---
 
-## 7. Le menu du compte
+## 8. Le menu du compte
 
 Une fois connecté(e), l'icône **« Mon compte »** (le bonhomme) ouvre un petit menu juste en dessous. Il propose deux choix :
 
-- **« Paramètres »** : ouvre la page **Mon compte**, où vous consultez et modifiez vos informations (voir la [section 8](#8-consulter-et-modifier-ses-informations-mon-compte)) ;
-- **« Se déconnecter »** : met fin à votre session (voir la [section 9](#9-se-déconnecter)).
+- **« Paramètres »** : ouvre la page **Mon compte**, où vous consultez et modifiez vos informations (voir la [section 9](#9-consulter-et-modifier-ses-informations-mon-compte)) ;
+- **« Se déconnecter »** : met fin à votre session (voir la [section 10](#10-se-déconnecter)).
 
 ![Menu du compte ouvert : « Paramètres » et « Se déconnecter »](images/menu-compte.png)
 
@@ -217,7 +254,7 @@ Au clavier : à l'ouverture du menu, « Paramètres » est sélectionné ; la to
 
 ---
 
-## 8. Consulter et modifier ses informations (Mon compte)
+## 9. Consulter et modifier ses informations (Mon compte)
 
 La page **Mon compte** regroupe les informations de votre compte. Elle est réservée aux membres connectés.
 
@@ -314,7 +351,7 @@ Par sécurité, **les trois champs sont vidés après chaque tentative**, réuss
 
 ---
 
-## 9. Se déconnecter
+## 10. Se déconnecter
 
 1. Cliquez sur l'icône **« Mon compte »** en haut à droite.
 2. Dans le menu, cliquez sur **« Se déconnecter »**.
@@ -331,7 +368,7 @@ Si le message **« Déconnexion impossible pour le moment. Veuillez réessayer p
 
 ---
 
-## 10. Gérer les cookies
+## 11. Gérer les cookies
 
 Lors de votre première visite, un bandeau s'affiche en bas de l'écran : **« Vos choix en matière de cookies »**. Le site n'utilise que les cookies nécessaires à son fonctionnement ; d'autres ne peuvent être utilisés qu'avec votre accord.
 
@@ -355,7 +392,7 @@ Votre choix est mémorisé sur votre appareil : le bandeau ne s'affiche plus lor
 
 ---
 
-## 11. Accéder aux pages légales
+## 12. Accéder aux pages légales
 
 Les pages légales sont accessibles depuis la ligne du bas du pied de page, sur toutes les pages du site.
 

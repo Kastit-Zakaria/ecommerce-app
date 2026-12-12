@@ -13,6 +13,8 @@ import MemberRoute from './components/MemberRoute';
 import CookieBanner from './components/CookieBanner';
 import ScrollToTop from './components/ScrollToTop';
 import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import CartLayer from './components/CartLayer';
 
 // App : composant racine, il porte la catégorie choisie et déclare les routes
 // Reçoit : rien
@@ -24,43 +26,46 @@ const App = () => {
 
     return (
         <AuthProvider>
-            <BrowserRouter>
-                {/* Placé avant les routes : son effet passe avant celui de Home (descente vers les produits) */}
-                <ScrollToTop />
-                <Header
-                    objSelectedCategory={objSelectedCategory}
-                    fOnSelectCategory={fSetObjSelectedCategory}
-                />
-                <Routes>
-                    <Route
-                        path="/"
-                        element={
-                            <Home
-                                objSelectedCategory={objSelectedCategory}
-                                fOnSelectCategory={fSetObjSelectedCategory}
-                            />
-                        }
+            <CartProvider>
+                <BrowserRouter>
+                    {/* Placé avant les routes : son effet passe avant celui de Home (descente vers les produits) */}
+                    <ScrollToTop />
+                    <Header
+                        objSelectedCategory={objSelectedCategory}
+                        fOnSelectCategory={fSetObjSelectedCategory}
                     />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/mentions-legales" element={<MentionsLegales />} />
-                    <Route path="/cgv" element={<Cgv />} />
-                    <Route path="/confidentialite" element={<Confidentialite />} />
-                    <Route path="/cookies" element={<Cookies />} />
-                    <Route
-                        path="/mon-compte"
-                        element={
-                            <MemberRoute>
-                                <MonCompte />
-                            </MemberRoute>
-                        }
+                    <Routes>
+                        <Route
+                            path="/"
+                            element={
+                                <Home
+                                    objSelectedCategory={objSelectedCategory}
+                                    fOnSelectCategory={fSetObjSelectedCategory}
+                                />
+                            }
+                        />
+                        <Route path="/about" element={<About />} />
+                        <Route path="/mentions-legales" element={<MentionsLegales />} />
+                        <Route path="/cgv" element={<Cgv />} />
+                        <Route path="/confidentialite" element={<Confidentialite />} />
+                        <Route path="/cookies" element={<Cookies />} />
+                        <Route
+                            path="/mon-compte"
+                            element={
+                                <MemberRoute>
+                                    <MonCompte />
+                                </MemberRoute>
+                            }
+                        />
+                    </Routes>
+                    <Footer fOnOpenCookieSettings={() => fSetBlCookieSettingsOpen(true)} />
+                    <CookieBanner
+                        blForceOpen={blCookieSettingsOpen}
+                        fOnClose={() => fSetBlCookieSettingsOpen(false)}
                     />
-                </Routes>
-                <Footer fOnOpenCookieSettings={() => fSetBlCookieSettingsOpen(true)} />
-                <CookieBanner
-                    blForceOpen={blCookieSettingsOpen}
-                    fOnClose={() => fSetBlCookieSettingsOpen(false)}
-                />
-            </BrowserRouter>
+                    <CartLayer />
+                </BrowserRouter>
+            </CartProvider>
         </AuthProvider>
     );
 };

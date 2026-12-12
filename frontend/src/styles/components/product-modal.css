@@ -138,7 +138,7 @@
     color: var(--color-muted);
 }
 
-/* Bouton panier (désactivé pour l'instant) */
+/* Bouton panier (grisé tant qu'aucune taille n'est choisie) */
 .product-modal__add {
     min-height: 52px;
     border: none;
@@ -155,4 +155,14 @@
 .product-modal__add:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+}
+/* Raison pour laquelle le bouton panier est grisé */
+.product-modal__hint {
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.product-modal__hint:empty {
+    display: none;
 }

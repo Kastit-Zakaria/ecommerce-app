@@ -4,6 +4,7 @@ import CategoryList from './CategoryList';
 import LoginModal from './LoginModal';
 import RegisterModal from './RegisterModal';
 import useAuth from '../context/useAuth';
+import useCart from '../context/useCart';
 
 // Header : bandeau d'annonce + barre de navigation (logo, catégories, actions)
 // Reçoit : objSelectedCategory (catégorie active ou null), fOnSelectCategory (fonction pour la changer)
@@ -13,6 +14,7 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
     const fNavigate = useNavigate();
     const objLocation = useLocation();
     const { objUser, fLogout } = useAuth();
+    const { intItemCount, fOpenCart } = useCart();
     // Fenêtre d'authentification ouverte : '' (aucune), 'login' (connexion) ou 'register' (inscription)
     const [strAuthModal, fSetStrAuthModal] = useState('');
     const [blMenuOpen, fSetBlMenuOpen] = useState(false);
@@ -145,6 +147,14 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
         strWelcome = 'Bienvenue, ' + objUser.firstName;
     }
 
+    // Nom accessible de l'icône panier : annonce aussi le nombre d'articles (la pastille est visuelle)
+    let strCartLabel = 'Panier';
+    if (intItemCount === 1) {
+        strCartLabel = 'Panier, 1 article';
+    } else if (intItemCount > 1) {
+        strCartLabel = 'Panier, ' + intItemCount + ' articles';
+    }
+
     // fHandleSelectCategory : sélectionne une catégorie et va sur l'accueil
     // Reçoit : objCategory (la catégorie cliquée)
     // Renvoie : rien
@@ -242,11 +252,20 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
                             </svg>
                         </button>
 
-                        <button type="button" className="header__action" aria-label="Panier">
+                        <button
+                            type="button"
+                            className="header__action header__cart"
+                            aria-label={strCartLabel}
+                            aria-haspopup="dialog"
+                            onClick={fOpenCart}
+                        >
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                                 <path d="M6 7h12l-1 14H7L6 7z"></path>
                                 <path d="M9 7a3 3 0 0 1 6 0"></path>
                             </svg>
+                            {intItemCount > 0 && (
+                                <span className="header__cart-count" aria-hidden="true">{intItemCount}</span>
+                            )}
                         </button>
                     </div>
                 </div>
