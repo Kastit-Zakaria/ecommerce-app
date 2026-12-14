@@ -1,0 +1,82 @@
+.livraison-demo {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 46px 24px 64px;
+}
+
+.livraison-demo__tag {
+    color: var(--color-muted);
+    font-size: .8rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.livraison-demo h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); }
+.livraison-demo h2 { font-size: 1.4rem; }
+.livraison-demo h3 { font-size: 1.1rem; }
+.livraison-demo label { font-weight: 600; }
+
+.livraison-demo__notice {
+    padding: 12px 16px;
+    background: #f4f4f2;
+    border-inline-start: 3px solid var(--color-text);
+}
+
+.livraison-demo select,
+.livraison-demo input {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid #777;
+    border-radius: 4px;
+    margin: 4px 0 0;
+}
+
+.livraison-demo select { max-width: 25rem; }
+
+.livraison-demo__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.livraison-demo__card {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    padding: 20px;
+}
+
+.livraison-demo__field { margin-bottom: 12px; }
+.livraison-demo__error, .livraison-demo__feedback { font-size: .9rem; }
+.livraison-demo__error { color: #a5181c; }
+.livraison-demo__feedback:not(:empty) { margin: 12px 0 0; }
+.livraison-demo__feedback:empty { margin: 0; }
+
+.livraison-demo form button {
+    padding: 9px 16px;
+    border: 1px solid var(--color-text);
+    border-radius: 4px;
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+.livraison-demo__resume > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+    padding: 8px 0;
+}
+
+.livraison-demo__resume dd { margin: 0; }
+.livraison-demo__note { color: var(--color-muted); font-size: .9rem; }
+
+@media (max-width: 640px) {
+    .livraison-demo { padding: 32px 16px 44px; }
+    .livraison-demo__grid { grid-template-columns: minmax(0, 1fr); }
+}
