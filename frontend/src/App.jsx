@@ -9,6 +9,7 @@ import Cgv from './pages/Cgv';
 import Confidentialite from './pages/Confidentialite';
 import Cookies from './pages/Cookies';
 import MonCompte from './pages/MonCompte';
+import LivraisonDemo from './pages/LivraisonDemo';
 import MemberRoute from './components/MemberRoute';
 import CookieBanner from './components/CookieBanner';
 import ScrollToTop from './components/ScrollToTop';
@@ -46,6 +47,7 @@ const App = () => {
                     <Route path="/cgv" element={<Cgv />} />
                     <Route path="/confidentialite" element={<Confidentialite />} />
                     <Route path="/cookies" element={<Cookies />} />
+                    <Route path="/demo/livraison" element={<LivraisonDemo />} />
                     <Route
                         path="/mon-compte"
                         element={
