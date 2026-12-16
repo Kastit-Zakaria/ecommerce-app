@@ -8,7 +8,7 @@ import objCompany, { fFormatAddress } from '../config/company';
 // Pourquoi : informer le consommateur des règles applicables à ses achats (droit belge)
 const Cgv = () => {
     return (
-        <LegalPage strTitle="Conditions générales de vente" strUpdated="octobre 2026">
+        <LegalPage strTitle="Conditions générales de vente" strUpdated="décembre 2026">
             <h2 className="legal-page__heading">1. Vendeur et champ d'application</h2>
             <p>
                 Les présentes conditions régissent les ventes de vêtements et d'accessoires conclues à distance entre
@@ -21,29 +21,40 @@ const Cgv = () => {
             <h2 className="legal-page__heading">2. Prix</h2>
             <p>
                 Les prix sont indiqués en euros (€), toutes taxes comprises (TTC), TVA belge incluse. Les frais de
-                livraison sont indiqués avant la validation de la commande. Le prix applicable est celui affiché au
+                livraison éventuels sont indiqués avant la validation de la commande. Le prix applicable est celui affiché au
                 moment de la commande.
             </p>
 
             <h2 className="legal-page__heading">3. Commande</h2>
             <p>
                 Le client choisit ses articles, vérifie son récapitulatif puis valide sa commande en cliquant sur le
-                bouton « Commander avec obligation de paiement ». La vente est conclue à la confirmation de la commande,
-                envoyée par e-mail. SERA peut refuser ou annuler une commande en cas de stock épuisé ou d'erreur
+                bouton « Commander avec obligation de paiement ». La vente est conclue à la confirmation du paiement, affichée à l'écran avec
+                le numéro de commande (pour un virement bancaire, à la réception des fonds). SERA peut refuser ou annuler une commande en cas de stock épuisé ou d'erreur
                 manifeste de prix ; le client est alors remboursé intégralement.
             </p>
 
             <h2 className="legal-page__heading">4. Paiement</h2>
             <p>
-                Le paiement s'effectue en ligne par Bancontact, Visa ou Mastercard. Il est exigible à la commande.
-                Les transactions sont sécurisées par un prestataire de paiement agréé ; SERA ne conserve aucune
-                donnée de carte bancaire.
+                Le paiement s'effectue en ligne, au choix du client : par carte de crédit, par carte de débit, par PayPal ou
+                par virement bancaire (SEPA), sur la page de paiement sécurisée de notre prestataire Stripe, ou par
+                Paysafecard. Les moyens de paiement proposés sur la page de Stripe peuvent varier selon la situation du client.
+                Le prix est exigible à la commande.
+            </p>
+            <p>
+                Les données de carte et de paiement sont saisies directement chez Stripe : SERA n'en a jamais connaissance
+                et ne les conserve pas. En cas de virement bancaire, la commande est confirmée et préparée à la réception
+                des fonds.
+            </p>
+            <p>
+                Si un article n'est plus disponible au moment du paiement, la commande n'est pas expédiée et le client
+                est remboursé intégralement.
             </p>
 
             <h2 className="legal-page__heading">5. Livraison</h2>
             <p>
                 La livraison est assurée en Belgique à l'adresse indiquée par le client, dans un délai de 2 à 4 jours
-                ouvrables à compter de la confirmation de la commande, et au plus tard 30 jours. En cas de retard de livraison, le client peut demander la résolution de la vente selon les
+                ouvrables à compter de la confirmation de la commande, et au plus tard 30 jours. Les frais de livraison
+                éventuels sont indiqués avant la validation de la commande et s'ajoutent au prix des articles. En cas de retard de livraison, le client peut demander la résolution de la vente selon les
                 règles légales.
             </p>
 
@@ -56,7 +67,7 @@ const Cgv = () => {
             </p>
             <p>
                 SERA rembourse tous les paiements reçus, y compris les frais de livraison standard, au plus tard
-                14 jours après avoir été informée de la rétractation, en utilisant le même moyen de paiement. Les frais
+                14 jours après avoir été informée de la rétractation, en utilisant le même moyen de paiement que celui de la commande. Les frais
                 de renvoi sont à charge du client. SERA peut différer le remboursement jusqu'à réception
                 des articles ou preuve de leur renvoi.
             </p>

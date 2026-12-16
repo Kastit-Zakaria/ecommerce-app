@@ -44,6 +44,13 @@ const Cookies = () => {
                         <td>Strictement nécessaire : aucun consentement requis</td>
                     </tr>
                     <tr>
+                        <td>sera-pending-order</td>
+                        <td>Stockage de session du navigateur (sessionStorage)</td>
+                        <td>Retenir le numéro de la commande en cours de paiement, pour ne vider le panier qu'après un paiement réussi</td>
+                        <td>Jusqu'à la fin du paiement ou la fermeture de l'onglet</td>
+                        <td>Strictement nécessaire : aucun consentement requis</td>
+                    </tr>
+                    <tr>
                         <td>JSESSIONID</td>
                         <td>Cookie de session (HttpOnly, Secure en production)</td>
                         <td>Maintenir votre connexion pendant votre visite</td>

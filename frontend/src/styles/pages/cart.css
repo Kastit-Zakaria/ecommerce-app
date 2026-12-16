@@ -172,9 +172,13 @@
     font-size: 20px;
 }
 
-.cart-page__checkout:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+/* Le bouton « Valider ma commande » est un lien vers l'étape de commande */
+a.cart-page__checkout {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
 }
 
 .cart-page__note {

@@ -4,6 +4,7 @@
 @import "./pages/legal.css";
 @import "./pages/mon-compte.css";
 @import "./pages/cart.css";
+@import "./pages/checkout.css";
 @import "./components/cookie-banner.css";
 @import "./components/header.css";
 @import "./components/category-list.css";
