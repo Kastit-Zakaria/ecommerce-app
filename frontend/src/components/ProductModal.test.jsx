@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { CartProvider } from '../context/CartContext';
 import ProductModal from './ProductModal';
 import objApi from '../services/api';
 
@@ -20,6 +22,20 @@ const objProduct = {
     sizes: [{ id: 1, label: 'M' }, { id: 2, label: 'L' }],
 };
 
+// fRenderModal : affiche la fiche produit dans le routeur et le contexte du panier
+// Reçoit : fOnClose (fonction de fermeture), intProductId (facultatif, 10 par défaut)
+// Renvoie : le résultat de render (pour unmount)
+// Pourquoi : la fiche ajoute au panier et navigue ; elle a besoin des deux, comme dans l'application
+const fRenderModal = (fOnClose, intProductId = 10) => {
+    return render(
+        <MemoryRouter>
+            <CartProvider>
+                <ProductModal intProductId={intProductId} fOnClose={fOnClose} />
+            </CartProvider>
+        </MemoryRouter>
+    );
+};
+
 describe('ProductModal', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -28,7 +44,7 @@ describe('ProductModal', () => {
     it('affiche nom, marque, prix et image du produit', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        fRenderModal(vi.fn());
 
         expect(await screen.findByRole('heading', { name: 'Polo bleu' })).toBeInTheDocument();
         expect(screen.getByText('Marque Test')).toBeInTheDocument();
@@ -40,7 +56,7 @@ describe('ProductModal', () => {
     it("place le focus dans la fenêtre à l'ouverture", async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        fRenderModal(vi.fn());
 
         expect(screen.getByRole('dialog')).toHaveFocus();
     });
@@ -51,7 +67,7 @@ describe('ProductModal', () => {
         document.body.appendChild(objTrigger);
         objTrigger.focus();
 
-        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        const { unmount } = fRenderModal(vi.fn());
         expect(objTrigger).not.toHaveFocus();
 
         unmount();
@@ -64,7 +80,7 @@ describe('ProductModal', () => {
         objApi.get.mockResolvedValue({ data: objProduct });
         const fOnClose = vi.fn();
 
-        render(<ProductModal intProductId={10} fOnClose={fOnClose} />);
+        fRenderModal(fOnClose);
         await screen.findByRole('heading', { name: 'Polo bleu' });
         await userEvent.keyboard('{Escape}');
 
@@ -76,7 +92,7 @@ describe('ProductModal', () => {
         const objOutside = document.createElement('button');
         document.body.appendChild(objOutside);
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        fRenderModal(vi.fn());
         await screen.findByRole('heading', { name: 'Polo bleu' });
 
         // Depuis la fenêtre (focus initial), Tab va sur le premier contrôle
@@ -86,7 +102,9 @@ describe('ProductModal', () => {
         expect(screen.getByRole('button', { name: 'M' })).toHaveFocus();
         await userEvent.tab();
         expect(screen.getByRole('button', { name: 'L' })).toHaveFocus();
-        // « Ajouter au panier » est désactivé : la boucle revient sur Fermer
+        await userEvent.tab();
+        expect(screen.getByRole('button', { name: 'Ajouter au panier' })).toHaveFocus();
+        // Après « Ajouter au panier », la boucle revient sur Fermer
         await userEvent.tab();
         expect(screen.getByRole('button', { name: 'Fermer' })).toHaveFocus();
         expect(objOutside).not.toHaveFocus();
@@ -96,22 +114,22 @@ describe('ProductModal', () => {
     it('garde le focus dans la fiche avec Maj+Tab, y compris depuis la fenêtre à l\'ouverture', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        fRenderModal(vi.fn());
         await screen.findByRole('heading', { name: 'Polo bleu' });
         expect(screen.getByRole('dialog')).toHaveFocus();
 
         await userEvent.tab({ shift: true });
-        expect(screen.getByRole('button', { name: 'L' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: 'Ajouter au panier' })).toHaveFocus();
 
         screen.getByRole('button', { name: 'Fermer' }).focus();
         await userEvent.tab({ shift: true });
-        expect(screen.getByRole('button', { name: 'L' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: 'Ajouter au panier' })).toHaveFocus();
     });
 
     it('bloque le défilement de la page pendant l\'ouverture et le rétablit à la fermeture', async () => {
         objApi.get.mockResolvedValue({ data: objProduct });
 
-        const { unmount } = render(<ProductModal intProductId={10} fOnClose={vi.fn()} />);
+        const { unmount } = fRenderModal(vi.fn());
         expect(document.body.style.overflow).toBe('hidden');
 
         unmount();
@@ -123,7 +141,7 @@ describe('ProductModal', () => {
         objApi.get.mockResolvedValue({ data: objProduct });
         const fOnClose = vi.fn();
 
-        render(<ProductModal intProductId={10} fOnClose={fOnClose} />);
+        fRenderModal(fOnClose);
         await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
         expect(fOnClose).toHaveBeenCalled();

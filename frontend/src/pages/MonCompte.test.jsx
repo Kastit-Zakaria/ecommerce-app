@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import MemberRoute from '../components/MemberRoute';
 import MonCompte from './MonCompte';
 import { AuthProvider } from '../context/AuthContext';
+import { CartProvider } from '../context/CartContext';
 import objApi from '../services/api';
 
 // Simulation d'axios : aucun appel réseau réel
@@ -35,6 +36,7 @@ const fMockApi = (fGetMe) => {
 const fRenderApp = (strPath) => {
     render(
         <MemoryRouter initialEntries={[strPath]}>
+            <CartProvider>
             <AuthProvider>
                 <Header objSelectedCategory={null} fOnSelectCategory={vi.fn()} />
                 <Routes>
@@ -50,6 +52,7 @@ const fRenderApp = (strPath) => {
                     />
                 </Routes>
             </AuthProvider>
+            </CartProvider>
         </MemoryRouter>
     );
 };

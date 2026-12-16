@@ -138,7 +138,14 @@
     color: var(--color-muted);
 }
 
-/* Bouton panier (désactivé pour l'instant) */
+/* Message d'erreur de l'ajout au panier (taille manquante, stock) */
+.product-modal__error {
+    margin: 0;
+    font-size: 13px;
+    color: #9d2020;
+}
+
+/* Bouton « Ajouter au panier » */
 .product-modal__add {
     min-height: 52px;
     border: none;

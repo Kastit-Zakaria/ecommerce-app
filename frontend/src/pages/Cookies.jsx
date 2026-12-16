@@ -13,8 +13,9 @@ const Cookies = () => {
             <p>
                 À ce jour, le site n'utilise <strong>aucun cookie de mesure d'audience, de publicité ou de traçage</strong>,
                 et aucun service tiers déposant des cookies. Les polices sont hébergées sur notre propre site, sans
-                appel à des serveurs externes. Seul un cookie de session, strictement nécessaire, est déposé lorsque
-                vous vous connectez à votre compte.
+                appel à des serveurs externes. Seuls sont utilisés, car strictement nécessaires, le stockage local de votre
+                panier et de votre choix concernant les cookies, ainsi qu'un cookie de session déposé lorsque vous vous
+                connectez à votre compte.
             </p>
 
             <table className="legal-page__table">
@@ -33,6 +34,13 @@ const Cookies = () => {
                         <td>Stockage local du navigateur (localStorage)</td>
                         <td>Mémoriser votre choix concernant les cookies (accepté ou refusé)</td>
                         <td>Jusqu'à ce que vous l'effaciez ou modifiiez votre choix</td>
+                        <td>Strictement nécessaire : aucun consentement requis</td>
+                    </tr>
+                    <tr>
+                        <td>sera-cart</td>
+                        <td>Stockage local du navigateur (localStorage)</td>
+                        <td>Conserver votre panier d'une page à l'autre et d'une visite à l'autre (identifiants des produits, tailles et quantités, sans prix ni donnée personnelle)</td>
+                        <td>Jusqu'à ce que vous vidiez votre panier, vous vous déconnectiez ou effaciez les données du site</td>
                         <td>Strictement nécessaire : aucun consentement requis</td>
                     </tr>
                     <tr>

@@ -4,6 +4,7 @@ import CategoryList from './CategoryList';
 import LoginModal from './LoginModal';
 import RegisterModal from './RegisterModal';
 import useAuth from '../context/useAuth';
+import useCart from '../context/useCart';
 
 // Header : bandeau d'annonce + barre de navigation (logo, catégories, actions)
 // Reçoit : objSelectedCategory (catégorie active ou null), fOnSelectCategory (fonction pour la changer)
@@ -13,6 +14,7 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
     const fNavigate = useNavigate();
     const objLocation = useLocation();
     const { objUser, fLogout } = useAuth();
+    const { intCount } = useCart();
     // Fenêtre d'authentification ouverte : '' (aucune), 'login' (connexion) ou 'register' (inscription)
     const [strAuthModal, fSetStrAuthModal] = useState('');
     const [blMenuOpen, fSetBlMenuOpen] = useState(false);
@@ -140,6 +142,14 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
         objAccountAria['aria-controls'] = 'account-panel';
     }
 
+    // Nom accessible du lien panier : il annonce le nombre d'articles
+    let strCartLabel = 'Panier';
+    if (intCount === 1) {
+        strCartLabel = 'Panier, 1 article';
+    } else if (intCount > 1) {
+        strCartLabel = 'Panier, ' + intCount + ' articles';
+    }
+
     let strWelcome = '';
     if (objUser !== null) {
         strWelcome = 'Bienvenue, ' + objUser.firstName;
@@ -242,12 +252,13 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
                             </svg>
                         </button>
 
-                        <button type="button" className="header__action" aria-label="Panier">
+                        <Link to="/panier" className="header__action header__cart" aria-label={strCartLabel}>
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                                 <path d="M6 7h12l-1 14H7L6 7z"></path>
                                 <path d="M9 7a3 3 0 0 1 6 0"></path>
                             </svg>
-                        </button>
+                            {intCount > 0 && <span className="header__cart-count" aria-hidden="true">{intCount}</span>}
+                        </Link>
                     </div>
                 </div>
             </header>
