@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import objApi from '../services/api';
 import AuthContext from './authContextObject';
+import useCart from './useCart';
 
 // AuthProvider : garde le membre connecté pour toute l'application
 // Reçoit : children (les composants de l'application)
@@ -8,6 +9,8 @@ import AuthContext from './authContextObject';
 // Pourquoi : afficher « Bienvenue, <prénom> » sur toutes les pages et retrouver la session après un rechargement
 export const AuthProvider = ({ children }) => {
     const [objUser, fSetObjUser] = useState(null);
+    // Panier du navigateur (null si AuthProvider est utilisé sans CartProvider)
+    const objCart = useCart();
     const [blChecking, fSetBlChecking] = useState(true);
 
     // Au démarrage : demander à l'API si une session existe encore (cookie)
@@ -69,7 +72,8 @@ export const AuthProvider = ({ children }) => {
     // fLogout : demande à l'API de détruire la session, puis oublie le membre
     // Reçoit : rien
     // Renvoie : une promesse ; elle échoue avec un Error affichable si l'API est injoignable
-    // Pourquoi : redevenir visiteur ; en cas d'échec le membre reste connecté, car sa session existe encore côté serveur
+    // Pourquoi : redevenir visiteur ; le panier est vidé pour ne pas le transmettre à la personne suivante sur ce navigateur ;
+    //            en cas d'échec le membre reste connecté (session et panier conservés), car sa session existe encore côté serveur
     const fLogout = async () => {
         try {
             await objApi.post('/auth/logout');
@@ -77,6 +81,9 @@ export const AuthProvider = ({ children }) => {
             throw new Error('Déconnexion impossible pour le moment. Veuillez réessayer plus tard.');
         }
         fSetObjUser(null);
+        if (objCart !== null) {
+            objCart.fClearCart();
+        }
     };
 
     // Une session expirée suit le parcours de connexion déjà utilisé par MemberRoute.

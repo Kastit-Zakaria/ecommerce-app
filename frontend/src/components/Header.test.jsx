@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Header from './Header';
 import { AuthProvider } from '../context/AuthContext';
+import { CartProvider } from '../context/CartContext';
 import objApi from '../services/api';
 
 // Simulation d'axios : aucun appel réseau réel
@@ -36,9 +37,11 @@ const fMockApi = (objMe) => {
 const fRenderHeader = () => {
     render(
         <MemoryRouter>
-            <AuthProvider>
-                <Header objSelectedCategory={null} fOnSelectCategory={vi.fn()} />
-            </AuthProvider>
+            <CartProvider>
+                <AuthProvider>
+                    <Header objSelectedCategory={null} fOnSelectCategory={vi.fn()} />
+                </AuthProvider>
+            </CartProvider>
         </MemoryRouter>
     );
 };
