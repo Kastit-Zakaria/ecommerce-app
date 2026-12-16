@@ -8,7 +8,7 @@ import objCompany, { fFormatAddress } from '../config/company';
 // Pourquoi : informer les personnes de la collecte et de l'usage de leurs données personnelles
 const Confidentialite = () => {
     return (
-        <LegalPage strTitle="Politique de confidentialité" strUpdated="octobre 2026">
+        <LegalPage strTitle="Politique de confidentialité" strUpdated="décembre 2026">
             <h2 className="legal-page__heading">1. Responsable du traitement</h2>
             <p>
                 {objCompany.strLegalName}, {fFormatAddress()}, numéro d'entreprise {objCompany.strBce}.
@@ -27,12 +27,23 @@ const Confidentialite = () => {
                 Le mot de passe n'est jamais conservé en clair : seule une empreinte irréversible (BCrypt) est enregistrée.
                 Lors de la connexion, un identifiant de session est également utilisé (voir la <Link to="/cookies">politique cookies</Link>).
             </p>
+            <p>
+                Lorsque vous passez commande, avec ou sans compte, nous traitons votre <strong>nom et prénom</strong>, votre{' '}
+                <strong>adresse e-mail</strong>, votre <strong>adresse de livraison</strong>, le <strong>contenu et le montant de la commande</strong>,
+                le <strong>moyen de paiement utilisé</strong> et l'<strong>identifiant du paiement</strong> chez notre prestataire Stripe.
+                Vos données de carte bancaire ou de compte de paiement sont saisies sur la page de Stripe : nous n'y avons jamais accès
+                et ne les conservons pas.
+            </p>
 
             <h2 className="legal-page__heading">3. Finalité</h2>
             <p>Vous envoyer notre newsletter (nouveautés, offres) et conserver la preuve de votre consentement.</p>
             <p>
                 Données du compte : créer votre compte, vous identifier lorsque vous vous connectez, vous accueillir
                 par votre prénom, protéger l'accès à votre compte et disposer de votre adresse pour vos commandes.
+            </p>
+            <p>
+                Données de commande : enregistrer, payer et livrer votre commande, gérer le droit de rétractation, les retours et la garantie,
+                et respecter nos obligations comptables et fiscales.
             </p>
 
             <h2 className="legal-page__heading">4. Base légale</h2>
@@ -45,6 +56,10 @@ const Confidentialite = () => {
                 (article 6, 1., b) du RGPD), ainsi que notre intérêt légitime à sécuriser l'accès au site
                 (article 6, 1., f) du RGPD).
             </p>
+            <p>
+                Pour la commande : l'exécution du contrat de vente conclu avec vous (article 6, 1., b) du RGPD) et le respect de nos
+                obligations légales comptables et fiscales (article 6, 1., c) du RGPD).
+            </p>
 
             <h2 className="legal-page__heading">5. Durée de conservation</h2>
             <p>
@@ -56,11 +71,22 @@ const Confidentialite = () => {
                 3 ans après votre dernière connexion, ou plus tôt à votre demande. La session de connexion, elle, expire
                 à la fermeture du navigateur ou après une période d'inactivité.
             </p>
+            <p>
+                Les données de commande et de paiement (coordonnées de livraison, e-mail, contenu et montant de la commande, moyen de paiement)
+                sont conservées 10 ans, conformément aux obligations comptables et fiscales belges, puis supprimées. Une commande dont
+                le paiement n'a pas abouti est supprimée dans un délai raisonnable.
+            </p>
 
             <h2 className="legal-page__heading">6. Destinataires</h2>
             <p>
                 Vos données ne sont ni vendues ni cédées. Elles peuvent être traitées par nos prestataires techniques
                 (hébergement : {objCompany.strHostName} ; envoi d'e-mails), liés par un contrat de sous-traitance.
+            </p>
+            <p>
+                <strong>Stripe</strong> (Stripe Payments Europe, Ltd) est notre sous-traitant de paiement : il reçoit les informations nécessaires
+                au paiement (montant, e-mail, données de paiement que vous saisissez chez lui) et héberge la page de paiement.
+                Pour certaines obligations qui lui sont propres (par exemple la lutte contre la fraude), Stripe peut traiter des données
+                en tant que responsable de traitement distinct : voir sa propre politique de confidentialité, sur le site de Stripe.
             </p>
 
             <h2 className="legal-page__heading">7. Vos droits</h2>

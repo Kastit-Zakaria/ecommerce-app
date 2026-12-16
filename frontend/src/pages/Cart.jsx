@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import objApi from '../services/api';
 import fFormatPrice from '../utils/formatPrice';
 import useCart from '../context/useCart';
@@ -48,6 +48,9 @@ const Cart = () => {
     // Phrase annoncée aux lecteurs d'écran après une modification
     const [strAnnounce, fSetStrAnnounce] = useState('');
     const [intModalProductId, fSetIntModalProductId] = useState(null);
+    // Retour de Stripe après une annulation du paiement : le panier est conservé
+    const [objParams] = useSearchParams();
+    const blPaymentCancelled = objParams.get('paiement') === 'annule';
 
     const objHeadingRef = useRef(null);
     const objRemoveButtonsRef = useRef({});
@@ -359,10 +362,7 @@ const Cart = () => {
                         <span>Total du panier</span>
                         <strong>{fFormatPrice(fTotalCents('', 0) / 100)}</strong>
                     </p>
-                    <button type="button" className="cart-page__checkout" disabled aria-describedby="cart-checkout-note">
-                        Valider ma commande
-                    </button>
-                    <p className="cart-page__note" id="cart-checkout-note">La validation de la commande n'est pas encore disponible.</p>
+                    <Link to="/commande" className="cart-page__checkout">Valider ma commande</Link>
                 </div>
             </>
         );
@@ -381,6 +381,12 @@ const Cart = () => {
     return (
         <main className="cart-page">
             <h1 className="cart-page__title" ref={objHeadingRef} tabIndex={-1}>Mon panier</h1>
+
+            {blPaymentCancelled && (
+                <p className="cart-page__notice" role="status">
+                    Le paiement a été annulé : votre commande n'est pas confirmée et votre panier est conservé.
+                </p>
+            )}
 
             {/* Zones d'annonce toujours présentes : leur contenu est lu à l'apparition */}
             <p className="visually-hidden" aria-live="polite" aria-atomic="true">{strAnnounce}</p>

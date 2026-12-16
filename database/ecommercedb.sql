@@ -90,7 +90,11 @@ CREATE TABLE `orders` (
   `status` varchar(50) NOT NULL DEFAULT 'PENDING',
   `total_amount` decimal(10,2) NOT NULL,
   `shipping_address` text NOT NULL,
-  `user_id` bigint(20) NOT NULL
+  `user_id` bigint(20) DEFAULT NULL,
+  `customer_email` varchar(255) NOT NULL,
+  `shipping_name` varchar(200) NOT NULL,
+  `stripe_session_id` varchar(255) DEFAULT NULL,
+  `access_token` varchar(64) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -103,6 +107,7 @@ CREATE TABLE `order_items` (
   `id` bigint(20) NOT NULL,
   `order_id` bigint(20) NOT NULL,
   `product_id` bigint(20) NOT NULL,
+  `size_id` bigint(20) NOT NULL,
   `quantity` int(11) NOT NULL CHECK (`quantity` > 0),
   `unit_price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -116,7 +121,8 @@ CREATE TABLE `order_items` (
 CREATE TABLE `payments` (
   `id` bigint(20) NOT NULL,
   `order_id` bigint(20) NOT NULL,
-  `stripe_id` varchar(255) NOT NULL,
+  `payment_method` varchar(30) NOT NULL,
+  `stripe_id` varchar(255) DEFAULT NULL,
   `amount` decimal(10,2) NOT NULL,
   `status` varchar(50) NOT NULL,
   `created_at` datetime DEFAULT current_timestamp()
@@ -330,6 +336,8 @@ ALTER TABLE `newsletter_subscribers`
 --
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_orders_access_token` (`access_token`),
+  ADD UNIQUE KEY `uk_orders_stripe_session` (`stripe_session_id`),
   ADD KEY `user_id` (`user_id`);
 
 --
@@ -337,8 +345,9 @@ ALTER TABLE `orders`
 --
 ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_order_product` (`order_id`,`product_id`),
-  ADD KEY `product_id` (`product_id`);
+  ADD UNIQUE KEY `uq_order_product_size` (`order_id`,`product_id`,`size_id`),
+  ADD KEY `product_id` (`product_id`),
+  ADD KEY `size_id` (`size_id`);
 
 --
 -- Index pour la table `payments`
@@ -463,7 +472,8 @@ ALTER TABLE `orders`
 --
 ALTER TABLE `order_items`
   ADD CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `order_items_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`);
+  ADD CONSTRAINT `order_items_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  ADD CONSTRAINT `order_items_ibfk_3` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`);
 
 --
 -- Contraintes pour la table `payments`

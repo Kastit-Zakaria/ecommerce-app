@@ -92,7 +92,7 @@ describe('Page Panier (US8)', () => {
         expect(within(tbRows[1]).getByText(/Total pour ce produit/).parentElement).toHaveTextContent('79,00');
         // 2 × 49,90 + 79,00 = 178,80
         expect(screen.getByText('Total du panier').parentElement).toHaveTextContent('178,80');
-        expect(screen.getByRole('button', { name: 'Valider ma commande' })).toBeDisabled();
+        expect(screen.getByRole('link', { name: 'Valider ma commande' })).toHaveAttribute('href', '/commande');
     });
 
     it('lit les noms et les prix dans l\'API : un prix falsifié dans le navigateur est sans effet', async () => {

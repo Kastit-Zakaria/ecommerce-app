@@ -26,10 +26,18 @@ La valeur est intégrée au site lors de `npm run build` : il faut donc reconstr
 | `DB_URL` | URL JDBC de la base | `jdbc:mysql://localhost:3306/ecommercedb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` |
 | `DB_USERNAME` | Utilisateur MySQL | `root` |
 | `DB_PASSWORD` | Mot de passe MySQL | (vide) |
+| `DB_DIALECT` | Dialecte SQL d'Hibernate : `org.hibernate.dialect.MariaDBDialect` pour MariaDB (XAMPP), `org.hibernate.dialect.MySQLDialect` pour un serveur MySQL | `org.hibernate.dialect.MariaDBDialect` |
+| `STRIPE_SECRET_KEY` | Clé secrète Stripe, pour le paiement par carte, PayPal et virement bancaire. Obligatoire pour ces moyens de paiement : sans elle, le paiement Stripe est refusé (Paysafecard, simulé, reste utilisable). Format attendu : clé de test `sk_test_…` ou clé restreinte de test `rk_test_…` | (aucune) |
 | `CORS_ALLOWED_ORIGIN` | Origine du site autorisée à appeler l'API (ex. `https://www.sera.be`) | `http://localhost:5173` |
 | `SESSION_COOKIE_SECURE` | `true` en production : le cookie de session n'est envoyé qu'en HTTPS | `false` |
 
 **Connexion et session.** Le site et l'API doivent être servis en HTTPS et appartenir au même domaine (ex. `www.sera.be` et `api.sera.be`) : le cookie de session est alors envoyé avec les requêtes du site. En production, `SESSION_COOKIE_SECURE=true` est obligatoire (cookie `Secure`) ; le cookie est de toute façon `HttpOnly` et `SameSite=Lax`. Si le proxy inverse termine le HTTPS, il doit transmettre `X-Forwarded-Proto` pour que l'API sache que la connexion est sécurisée.
+
+**Clé Stripe.** La clé se trouve dans le tableau de bord Stripe, en mode test, rubrique Développeurs, « Clés API » (clé secrète ou clé restreinte). Elle est lue uniquement dans la variable d'environnement `STRIPE_SECRET_KEY` : elle ne doit jamais être écrite dans le code, dans `application.properties`, dans les tests ni dans la documentation, et ne doit jamais être commitée dans le dépôt. Le site refuse toute clé qui ne commence pas par `sk_test_` ou `rk_test_` : une clé de production (`sk_live_…`) est rejetée et le paiement Stripe reste indisponible. Si la clé est absente ou refusée, la raison est écrite dans les journaux du serveur et le client voit « Le paiement en ligne est momentanément indisponible ».
+
+**Moyens de paiement Stripe.** Le site propose uniquement la carte (crédit et débit), PayPal et le virement bancaire. PayPal et les virements bancaires doivent être activés dans le tableau de bord Stripe (rubrique des moyens de paiement des paramètres) : un moyen non activé n'est simplement pas proposé sur la page de paiement. La carte est disponible sans activation particulière.
+
+**Dialecte de la base.** MariaDB et MySQL n'acceptent pas exactement la même syntaxe SQL (par exemple le verrou `for update of` utilisé pour valider un paiement n'existe pas sous MariaDB). Le dialecte par défaut est celui de MariaDB, comme la base XAMPP de développement ; avec un serveur MySQL, définir `DB_DIALECT=org.hibernate.dialect.MySQLDialect`.
 
 En production, créer un utilisateur MySQL dédié avec un mot de passe robuste : ne pas utiliser `root` sans mot de passe.
 

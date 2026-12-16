@@ -10,6 +10,9 @@ import Confidentialite from './pages/Confidentialite';
 import Cookies from './pages/Cookies';
 import MonCompte from './pages/MonCompte';
 import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import CheckoutConfirmation from './pages/CheckoutConfirmation';
+import CheckoutFailure from './pages/CheckoutFailure';
 import MemberRoute from './components/MemberRoute';
 import CookieBanner from './components/CookieBanner';
 import ScrollToTop from './components/ScrollToTop';
@@ -50,6 +53,9 @@ const App = () => {
                         <Route path="/confidentialite" element={<Confidentialite />} />
                         <Route path="/cookies" element={<Cookies />} />
                         <Route path="/panier" element={<Cart />} />
+                        <Route path="/commande" element={<Checkout />} />
+                        <Route path="/commande/confirmation" element={<CheckoutConfirmation />} />
+                        <Route path="/commande/echec" element={<CheckoutFailure />} />
                         <Route
                             path="/mon-compte"
                             element={
