@@ -7,13 +7,14 @@ import useFocusAfterSubmit from '../hooks/useFocusAfterSubmit';
 import fFormatPrice from '../utils/formatPrice';
 import { fGoToExternal } from '../utils/redirect';
 import { fRememberPendingOrder } from '../utils/checkoutStorage';
+import { fShippingCostCents } from '../utils/shipping';
 
 // Champs du formulaire de livraison, dans l'ordre d'affichage
 const TB_FIELDS = [
     { strKey: 'fullName', strLabel: 'Nom et prénom', intMax: 200, strAuto: 'name', strType: 'text' },
     { strKey: 'email', strLabel: 'Adresse e-mail', intMax: 255, strAuto: 'email', strType: 'email' },
     { strKey: 'address', strLabel: 'Adresse de livraison', intMax: 255, strAuto: 'street-address', strType: 'text' },
-    { strKey: 'postalCode', strLabel: 'Code postal', intMax: 10, strAuto: 'postal-code', strType: 'text' },
+    { strKey: 'postalCode', strLabel: 'Code postal (Belgique)', intMax: 10, strAuto: 'postal-code', strType: 'text', strPattern: '[1-9][0-9]{3}' },
     { strKey: 'city', strLabel: 'Ville', intMax: 100, strAuto: 'address-level2', strType: 'text' },
 ];
 
@@ -47,6 +48,12 @@ const Checkout = () => {
     // Saisies du client : elles l'emportent sur les valeurs du compte
     const [objEdits, fSetObjEdits] = useState({});
     const [strMethod, fSetStrMethod] = useState('STRIPE');
+    // Livraison : modes et points relais lus dans l'API ; le client choisit un mode (à domicile par défaut)
+    const [objShippingOptions, fSetObjShippingOptions] = useState(null);
+    const [tbRelayPoints, fSetTbRelayPoints] = useState([]);
+    const [blShippingError, fSetBlShippingError] = useState(false);
+    const [strShipping, fSetStrShipping] = useState('HOME');
+    const [strRelayId, fSetStrRelayId] = useState('');
     const [objProducts, fSetObjProducts] = useState({});
     const [blRecapError, fSetBlRecapError] = useState(false);
     const [blSending, fSetBlSending] = useState(false);
@@ -93,6 +100,26 @@ const Checkout = () => {
     // Valeurs affichées : compte du membre, puis saisies du client par-dessus
     const objForm = { ...fProfileValues(objUser), ...objEdits };
 
+    // Lecture des modes de livraison et des points relais dans l'API
+    useEffect(() => {
+        let blActive = true;
+        Promise.all([objApi.get('/shipping-methods'), objApi.get('/relay-points')]).then((tbResponses) => {
+            if (!blActive) {
+                return;
+            }
+            fSetObjShippingOptions(tbResponses[0].data);
+            fSetTbRelayPoints(tbResponses[1].data);
+            fSetBlShippingError(false);
+        }).catch(() => {
+            if (blActive) {
+                fSetBlShippingError(true);
+            }
+        });
+        return () => {
+            blActive = false;
+        };
+    }, []);
+
     // fHandleChange : mémorise la saisie d'un champ
     // Reçoit : strKey (nom du champ), strValue (nouvelle valeur)
     // Renvoie : rien
@@ -115,9 +142,15 @@ const Checkout = () => {
         fSetBlSending(true);
         fSetStrError('');
 
+        let relayPointId = null;
+        if (strShipping === 'RELAY' && strRelayId !== '') {
+            relayPointId = Number(strRelayId);
+        }
         const objBody = {
             ...objForm,
             paymentMethod: strMethod,
+            shippingMethod: strShipping,
+            relayPointId: relayPointId,
             items: tbItems.map((objItem) => {
                 return { productId: objItem.intProductId, sizeId: objItem.intSizeId, quantity: objItem.intQuantity };
             }),
@@ -145,7 +178,7 @@ const Checkout = () => {
                 }
             }
             fSetStrError(strMessage);
-            if (TB_FIELDS.some((objField) => objField.strKey === strField)) {
+            if (TB_FIELDS.some((objField) => objField.strKey === strField) || strField === 'relayPointId' || strField === 'shippingMethod') {
                 fRequestFocus(strField);
             } else {
                 fRequestFocus('error');
@@ -190,6 +223,21 @@ const Checkout = () => {
         });
     });
 
+    // Frais de livraison affichés (le serveur les recalcule à la commande) et total à payer
+    const intShippingCents = fShippingCostCents(objShippingOptions, strShipping, intTotalCents);
+    const intGrandTotalCents = intTotalCents + intShippingCents;
+    let strShippingLabel = 'Livraison';
+    let strShippingPrice = fFormatPrice(intShippingCents / 100);
+    if (objShippingOptions !== null) {
+        const objChosen = objShippingOptions.methods.find((objItem) => objItem.code === strShipping);
+        if (objChosen) {
+            strShippingLabel = 'Livraison — ' + objChosen.label;
+        }
+        if (intShippingCents === 0) {
+            strShippingPrice = 'Offerte';
+        }
+    }
+
     let strSendLabel = 'Commander avec obligation de paiement';
     if (strMethod === 'PAYSAFECARD') {
         strSendLabel = 'Payer avec Paysafecard (simulé)';
@@ -214,6 +262,57 @@ const Checkout = () => {
             <p className="checkout-page__error" role="alert">
                 Le récapitulatif n'a pas pu être chargé. Le montant exact sera calculé par le serveur au moment du paiement.
             </p>
+        );
+    }
+
+    let objShippingError = null;
+    if (blShippingError) {
+        objShippingError = (
+            <p className="checkout-page__error" role="alert">
+                Les modes de livraison n'ont pas pu être chargés. Veuillez recharger la page.
+            </p>
+        );
+    }
+
+    // Choix du mode de livraison : prix, gratuité et délai affichés pour chaque mode
+    const tbShippingChoices = [];
+    if (objShippingOptions !== null) {
+        objShippingOptions.methods.forEach((objMethod, intIndex) => {
+            const intCostCents = fShippingCostCents(objShippingOptions, objMethod.code, intTotalCents);
+            let strCost = fFormatPrice(intCostCents / 100);
+            if (intCostCents === 0) {
+                strCost = 'Offerte';
+            }
+            tbShippingChoices.push(
+                <div className="checkout-page__option" key={objMethod.code}>
+                    <input type="radio" id={'checkout-shipping-' + objMethod.code} name="shippingMethod" value={objMethod.code}
+                        ref={(objElement) => { if (intIndex === 0) { fSetTargetRef('shippingMethod', objElement); } }}
+                        checked={strShipping === objMethod.code} onChange={() => fSetStrShipping(objMethod.code)} />
+                    <label htmlFor={'checkout-shipping-' + objMethod.code}>
+                        <strong>{objMethod.label} — {strCost}</strong>
+                        <span className="checkout-page__option-note">{objMethod.minDays} à {objMethod.maxDays} jours ouvrables</span>
+                    </label>
+                </div>
+            );
+        });
+    }
+
+    let objRelaySelect = null;
+    if (strShipping === 'RELAY') {
+        objRelaySelect = (
+            <div className="checkout-page__row">
+                <label className="checkout-page__label" htmlFor="checkout-relay">Point relais</label>
+                <select id="checkout-relay" name="relayPointId" value={strRelayId} required
+                    ref={(objElement) => { fSetTargetRef('relayPointId', objElement); }}
+                    onChange={(objEvent) => fSetStrRelayId(objEvent.target.value)}>
+                    <option value="">Choisir un point relais</option>
+                    {tbRelayPoints.map((objPoint) => (
+                        <option key={objPoint.id} value={String(objPoint.id)}>
+                            {objPoint.name} — {objPoint.address}, {objPoint.postalCode} {objPoint.city}
+                        </option>
+                    ))}
+                </select>
+            </div>
         );
     }
 
@@ -244,11 +343,15 @@ const Checkout = () => {
                         </li>
                     ))}
                 </ul>
+                <p className="checkout-page__line">
+                    <span>{strShippingLabel}</span>
+                    <span>{strShippingPrice}</span>
+                </p>
                 <p className="checkout-page__total">
                     <span>Total (TVA incluse)</span>
-                    <strong>{fFormatPrice(intTotalCents / 100)}</strong>
+                    <strong>{fFormatPrice(intGrandTotalCents / 100)}</strong>
                 </p>
-                <p className="checkout-page__note">Les frais de livraison éventuels sont indiqués avant la validation de la commande. Le montant final est calculé par le serveur.</p>
+                <p className="checkout-page__note">Le montant final, frais de livraison compris, est calculé par le serveur au moment de la commande.</p>
             </section>
 
             <form aria-label="Informations de commande" onSubmit={fHandleSubmit}>
@@ -264,12 +367,22 @@ const Checkout = () => {
                                 ref={(objElement) => { fSetTargetRef(objField.strKey, objElement); }}
                                 value={objForm[objField.strKey]}
                                 maxLength={objField.intMax}
+                                pattern={objField.strPattern}
+                                title={objField.strPattern ? 'Code postal belge à 4 chiffres' : undefined}
                                 autoComplete={objField.strAuto}
                                 required
                                 onChange={(objEvent) => fHandleChange(objField.strKey, objEvent.target.value)}
                             />
                         </div>
                     ))}
+                </fieldset>
+
+                <fieldset className="checkout-page__fields" disabled={blSending}>
+                    <legend className="checkout-page__subtitle">Mode de livraison</legend>
+                    <p className="checkout-page__note">Livraison en Belgique uniquement. Livraison offerte dès 50 € d'articles.</p>
+                    {objShippingError}
+                    {tbShippingChoices}
+                    {objRelaySelect}
                 </fieldset>
 
                 <fieldset className="checkout-page__fields" disabled={blSending}>
@@ -303,7 +416,7 @@ const Checkout = () => {
                     En validant, vous acceptez les <Link to="/cgv">conditions générales de vente</Link>. Voir aussi la{' '}
                     <Link to="/confidentialite">politique de confidentialité</Link>.
                 </p>
-                <button type="submit" className="checkout-page__submit" disabled={blSending}>{strSendLabel}</button>
+                <button type="submit" className="checkout-page__submit" disabled={blSending || objShippingOptions === null}>{strSendLabel}</button>
             </form>
         </main>
     );

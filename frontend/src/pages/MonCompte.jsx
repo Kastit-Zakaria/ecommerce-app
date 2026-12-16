@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useAuth from '../context/useAuth';
 import PasswordForm from '../components/PasswordForm';
+import MyOrders from '../components/MyOrders';
 import useFocusAfterSubmit from '../hooks/useFocusAfterSubmit';
 import fFindErrorField from '../utils/findErrorField';
 
@@ -99,6 +100,7 @@ const MonCompte = () => {
                 </form>
             )}
             {!blLoading && objForm && <PasswordForm />}
+            {!blLoading && objForm && <MyOrders />}
         </main>
     );
 };

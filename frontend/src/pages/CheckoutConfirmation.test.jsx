@@ -16,6 +16,9 @@ const fOrder = (strState, strMethod) => ({
     subtotal: 99.8, shipping: 0, total: 99.8, email: 'camille@exemple.be', shippingName: 'Camille Martin',
     shippingAddress: 'Rue Neuve 20\n1000 Bruxelles', createdAt: '2026-12-16T10:00:00',
     items: [{ productName: 'Pull Noah', sizeLabel: 'L', quantity: 2, unitPrice: 49.9, lineTotal: 99.8 }],
+    shippingMethod: 'HOME', shippingMethodLabel: 'Livraison à domicile', relayPoint: null,
+    estimatedDeliveryFrom: '2026-12-22', estimatedDeliveryTo: '2026-12-24', deliveryStatus: 'PREPARATION',
+    trackingNumber: 'SERA-ABCDEFGH2345',
 });
 
 // fRender : affiche la confirmation pour l'adresse donnée
@@ -40,6 +43,39 @@ describe('Confirmation de commande (US10)', () => {
         vi.clearAllMocks();
         sessionStorage.clear();
         localStorage.setItem('sera-cart', JSON.stringify([{ intProductId: 10, intSizeId: 2, intQuantity: 2 }]));
+    });
+
+    it('affiche le mode, les frais, la fourchette de livraison, le statut et le numéro de suivi', async () => {
+        objApi.get.mockResolvedValue({ data: { ...fOrder('PAID', 'CARD_CREDIT'), subtotal: 20, shipping: 4.95, total: 24.95 } });
+        fRender('?commande=42&jeton=abc');
+
+        await screen.findByRole('heading', { name: 'Merci pour votre commande' });
+        expect(screen.getByText('Livraison — Livraison à domicile').parentElement).toHaveTextContent('4,95');
+        expect(screen.getByText('Total (TVA incluse)').parentElement).toHaveTextContent('24,95');
+        expect(screen.getByText(/Livraison prévue entre le/)).toHaveTextContent('mardi 22 décembre');
+        expect(screen.getByText(/Livraison prévue entre le/)).toHaveTextContent('jeudi 24 décembre');
+        expect(screen.getByText(/Statut de la livraison/)).toHaveTextContent('En préparation');
+        expect(screen.getByText('SERA-ABCDEFGH2345')).toBeInTheDocument();
+    });
+
+    it('affiche le point relais choisi et « Offerte » quand les frais sont nuls', async () => {
+        objApi.get.mockResolvedValue({ data: { ...fOrder('PAID', 'PAYPAL'), shippingMethod: 'RELAY', shippingMethodLabel: 'Point relais',
+            relayPoint: { name: 'Librairie du Centre', address: 'Rue Neuve 45', postalCode: '1000', city: 'Bruxelles' } } });
+        fRender('?commande=42&jeton=abc');
+
+        await screen.findByRole('heading', { name: 'Merci pour votre commande' });
+        expect(screen.getByText('Livraison — Point relais').parentElement).toHaveTextContent('Offerte');
+        expect(screen.getByText(/Point relais :/)).toHaveTextContent('Librairie du Centre');
+    });
+
+    it("n'affiche ni suivi ni date tant que le virement n'est pas reçu", async () => {
+        objApi.get.mockResolvedValue({ data: { ...fOrder('AWAITING_TRANSFER', 'SEPA_TRANSFER'), trackingNumber: null, deliveryStatus: null,
+            estimatedDeliveryFrom: null, estimatedDeliveryTo: null } });
+        fRender('?commande=42&jeton=abc');
+
+        await screen.findByRole('heading', { name: 'Commande enregistrée' });
+        expect(screen.queryByText(/Numéro de suivi/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Livraison prévue entre/)).not.toBeInTheDocument();
     });
 
     it('affiche le numéro, le récapitulatif et le moyen de paiement, et vide le panier après un paiement réussi', async () => {

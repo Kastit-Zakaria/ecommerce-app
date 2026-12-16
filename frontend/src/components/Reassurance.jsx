@@ -26,8 +26,8 @@ const Reassurance = () => {
                         <path d="M4 4v4h4"></path>
                     </svg>
                     <div>
-                        <p className="reassurance__title">Retours gratuits</p>
-                        <p className="reassurance__text">Sous 30 jours</p>
+                        <p className="reassurance__title">Retours</p>
+                        <p className="reassurance__text">Sous 14 jours</p>
                     </div>
                 </div>
 
@@ -38,7 +38,7 @@ const Reassurance = () => {
                     </svg>
                     <div>
                         <p className="reassurance__title">Paiement sécurisé</p>
-                        <p className="reassurance__text">Bancontact, Visa, Mastercard</p>
+                        <p className="reassurance__text">Carte, PayPal, virement</p>
                     </div>
                 </div>
 

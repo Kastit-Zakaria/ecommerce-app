@@ -10,13 +10,16 @@ const objMember = { firstName: 'Camille', lastName: 'Dupont', email: 'c@exemple.
 const HeaderPreview = () => { const { objUser } = useAuth(); return <p>Bienvenue, {objUser?.firstName}</p>; };
 const ProtectedPage = () => { const { objUser, blChecking } = useAuth(); if (blChecking || !objUser) return null; return <MonCompte />; };
 const fRender = () => render(<AuthProvider><HeaderPreview /><ProtectedPage /></AuthProvider>);
-beforeEach(() => { vi.resetAllMocks(); objApi.get.mockResolvedValue({ data: objMember }); });
+// fMockGet : /orders/mine renvoie une liste vide, le reste renvoie le profil
+const fMockGet = () => objApi.get.mockImplementation((strUrl) => Promise.resolve({ data: strUrl === '/orders/mine' ? [] : objMember }));
+beforeEach(() => { vi.resetAllMocks(); fMockGet(); });
 describe('US6', () => {
     it('charge six champs depuis une lecture fraîche et met à jour le contexte après sauvegarde', async () => {
         objApi.put.mockResolvedValue({ data: { ...objMember, firstName: 'Sam' } });
         fRender();
         await screen.findByDisplayValue('Bruxelles');
-        expect(objApi.get).toHaveBeenCalledTimes(2);
+        expect(objApi.get).toHaveBeenCalledWith('/auth/me');
+        expect(objApi.get).toHaveBeenCalledWith('/orders/mine');
         expect(screen.getAllByRole('textbox')).toHaveLength(6);
         await userEvent.clear(screen.getByLabelText('Prénom'));
         await userEvent.type(screen.getByLabelText('Prénom'), 'Sam');
@@ -36,10 +39,16 @@ describe('US6', () => {
         expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeEnabled();
     });
     it('annonce le chargement et propose de reprendre une lecture échouée', async () => {
-        objApi.get.mockResolvedValueOnce({ data: objMember }).mockRejectedValueOnce(new Error('réseau'));
+        let intMeCalls = 0;
+        objApi.get.mockImplementation((strUrl) => {
+            if (strUrl === '/orders/mine') { return Promise.resolve({ data: [] }); }
+            intMeCalls += 1;
+            if (intMeCalls === 2) { return Promise.reject(new Error('réseau')); }
+            return Promise.resolve({ data: objMember });
+        });
         fRender();
         expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger');
-        objApi.get.mockResolvedValue({ data: objMember });
+        fMockGet();
         await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
         await screen.findByDisplayValue('Bruxelles');
     });

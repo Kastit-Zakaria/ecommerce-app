@@ -21,7 +21,7 @@ const Cgv = () => {
             <h2 className="legal-page__heading">2. Prix</h2>
             <p>
                 Les prix sont indiqués en euros (€), toutes taxes comprises (TTC), TVA belge incluse. Les frais de
-                livraison éventuels sont indiqués avant la validation de la commande. Le prix applicable est celui affiché au
+                livraison sont indiqués séparément, avant la validation de la commande. Le prix applicable est celui affiché au
                 moment de la commande.
             </p>
 
@@ -52,10 +52,37 @@ const Cgv = () => {
 
             <h2 className="legal-page__heading">5. Livraison</h2>
             <p>
-                La livraison est assurée en Belgique à l'adresse indiquée par le client, dans un délai de 2 à 4 jours
-                ouvrables à compter de la confirmation de la commande, et au plus tard 30 jours. Les frais de livraison
-                éventuels sont indiqués avant la validation de la commande et s'ajoutent au prix des articles. En cas de retard de livraison, le client peut demander la résolution de la vente selon les
+                <strong>Zone de livraison.</strong> La livraison est assurée en Belgique uniquement : le code postal de
+                l'adresse de livraison doit être un code postal belge.
+            </p>
+            <p>
+                <strong>Modes et frais.</strong> Deux modes sont proposés, au choix du client avant la validation de la commande :
+            </p>
+            <ul>
+                <li>livraison à domicile : 4,95 €, en 2 à 4 jours ouvrables ;</li>
+                <li>livraison en point relais : 3,95 €, en 3 à 5 jours ouvrables ; le client choisit son point relais dans la liste proposée.</li>
+            </ul>
+            <p>
+                La livraison est <strong>offerte dès 50 € d'articles</strong> (hors frais de livraison), pour les deux modes.
+                Les frais de livraison s'ajoutent au prix des articles et figurent séparément sur la page de paiement et sur la
+                confirmation de commande.
+            </p>
+            <p>
+                <strong>Délais.</strong> Les délais sont comptés en jours ouvrables (du lundi au vendredi) à partir de la
+                confirmation du paiement. La confirmation de commande indique une fourchette de dates de livraison prévue et un
+                numéro de suivi. En cas de retard de livraison, le client peut demander la résolution de la vente selon les
                 règles légales.
+            </p>
+            <p>
+                <strong>Transfert des risques.</strong> Les risques de perte ou d'endommagement des articles sont transférés au
+                client à la livraison, c'est-à-dire lorsque le client, ou un tiers désigné par lui autre que le transporteur,
+                en prend physiquement possession.
+            </p>
+            <p>
+                <strong>Colis abîmé ou non reçu.</strong> Nous invitons le client à vérifier le colis à sa réception et à signaler
+                tout colis abîmé dans les 7 jours suivant la livraison, sans préjudice de la garantie légale de conformité de deux
+                ans. Si le client n'a rien reçu 7 jours après la date de livraison prévue, il est invité à nous contacter en indiquant
+                son numéro de commande et son numéro de suivi, afin que nous puissions rechercher le colis auprès du transporteur.
             </p>
 
             <h2 className="legal-page__heading">6. Droit de rétractation (14 jours)</h2>

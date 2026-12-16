@@ -89,7 +89,8 @@
     text-transform: uppercase;
 }
 
-.checkout-page__row input {
+.checkout-page__row input,
+.checkout-page__row select {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -122,6 +123,7 @@
 }
 
 .checkout-page__row input:focus-visible,
+.checkout-page__row select:focus-visible,
 .checkout-page__option input:focus-visible,
 .checkout-page__submit:focus-visible,
 .checkout-page__link:focus-visible {
@@ -177,4 +179,10 @@
     .checkout-page__submit {
         width: 100%;
     }
+}
+
+.checkout-page__tracking {
+    font-family: monospace;
+    font-size: 18px;
+    letter-spacing: 0.08em;
 }

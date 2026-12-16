@@ -153,7 +153,7 @@ const Footer = ({ fOnOpenCookieSettings }) => {
                             </svg>
                         </a>
                     </div>
-                    <p className="footer__payments">Paiement sécurisé · Bancontact · Visa · Mastercard</p>
+                    <p className="footer__payments">Paiement sécurisé · Carte · PayPal · Virement</p>
                 </div>
             </div>
 

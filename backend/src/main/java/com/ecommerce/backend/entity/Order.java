@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,11 @@ public class Order {
     public static final String STR_PAID = "PAID";
     public static final String STR_CANCELLED = "CANCELLED";
     public static final String STR_REFUND_REQUIRED = "REFUND_REQUIRED";
+
+    // Statuts de livraison d'une commande payée
+    public static final String STR_PREPARATION = "PREPARATION";
+    public static final String STR_SHIPPED = "SHIPPED";
+    public static final String STR_DELIVERED = "DELIVERED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -57,6 +63,30 @@ public class Order {
     // Jeton aléatoire : seul moyen d'ouvrir la commande d'un visiteur sans compte
     @Column(name = "access_token", nullable = false, unique = true, length = 64)
     private String accessToken;
+
+    // Mode de livraison (HOME ou RELAY) et frais calculés par le serveur (déjà compris dans totalAmount)
+    @Column(name = "shipping_method", nullable = false, length = 20)
+    private String shippingMethod;
+
+    @Column(name = "shipping_cost", nullable = false, precision = 10, scale = 2)
+    private BigDecimal shippingCost;
+
+    // Point relais choisi ; vide pour une livraison à domicile
+    @ManyToOne
+    @JoinColumn(name = "relay_point_id")
+    private RelayPoint relayPoint;
+
+    // Date de livraison la plus tardive, calculée au paiement ; vide tant que la commande n'est pas payée
+    @Column(name = "estimated_delivery_date")
+    private LocalDate estimatedDeliveryDate;
+
+    // PREPARATION, SHIPPED ou DELIVERED ; vide tant que la commande n'est pas payée
+    @Column(name = "delivery_status", length = 20)
+    private String deliveryStatus;
+
+    // Numéro de suivi généré au paiement : unique et non devinable
+    @Column(name = "tracking_number", unique = true, length = 30)
+    private String trackingNumber;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();

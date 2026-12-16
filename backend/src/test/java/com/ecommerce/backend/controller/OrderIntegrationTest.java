@@ -49,6 +49,8 @@ class OrderIntegrationTest {
     @Autowired private UserRepository objUserRepository;
     @Autowired private OrderRepository objOrderRepository;
 
+    @Autowired private com.ecommerce.backend.repository.RelayPointRepository objRelayPointRepository;
+
     @MockitoBean private PaymentGateway objGateway;
 
     private Product objProduct;
@@ -85,7 +87,7 @@ class OrderIntegrationTest {
     // Pourquoi : vérifier que le prix du navigateur n'est jamais utilisé
     private String fBody(String strMethod, int intQuantity) {
         return "{\"email\":\"invite@exemple.be\",\"fullName\":\"Camille Martin\",\"address\":\"Rue Neuve 20\","
-                + "\"postalCode\":\"1000\",\"city\":\"Bruxelles\",\"paymentMethod\":\"" + strMethod + "\","
+                + "\"postalCode\":\"1000\",\"city\":\"Bruxelles\",\"paymentMethod\":\"" + strMethod + "\",\"shippingMethod\":\"HOME\","
                 + "\"items\":[{\"productId\":" + objProduct.getId() + ",\"sizeId\":" + objSize.getId()
                 + ",\"quantity\":" + intQuantity + ",\"price\":0.01}]}";
     }
@@ -143,8 +145,8 @@ class OrderIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("email"));
         objMockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"a@b.be\",\"fullName\":\"A\",\"address\":\"B\",\"postalCode\":\"1\","
-                                + "\"city\":\"C\",\"paymentMethod\":\"STRIPE\",\"items\":[]}"))
+                        .content("{\"email\":\"a@b.be\",\"fullName\":\"A\",\"address\":\"B\",\"postalCode\":\"1000\","
+                                + "\"city\":\"C\",\"paymentMethod\":\"STRIPE\",\"shippingMethod\":\"HOME\",\"items\":[]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Votre panier est vide."));
     }
@@ -183,5 +185,73 @@ class OrderIntegrationTest {
                 .andExpect(jsonPath("$.accessToken").doesNotExist());
         objMockMvc.perform(get("/api/orders/" + strId)).andExpect(status().isNotFound());
         objMockMvc.perform(get("/api/orders/" + strId).param("token", "faux")).andExpect(status().isNotFound());
+    }
+
+    // fGetShippingMethods_renvoieLesModesEtLeSeuil : modes de livraison publics
+    // Reçoit : rien
+    // Renvoie : rien
+    // Pourquoi : le front affiche les prix et délais envoyés par le serveur
+    @Test
+    void fGetShippingMethods_renvoieLesModesEtLeSeuil() throws Exception {
+        objMockMvc.perform(get("/api/shipping-methods"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.methods[0].code").value("HOME"))
+                .andExpect(jsonPath("$.methods[0].price").value(4.95))
+                .andExpect(jsonPath("$.methods[1].code").value("RELAY"))
+                .andExpect(jsonPath("$.methods[1].maxDays").value(5))
+                .andExpect(jsonPath("$.freeThreshold").value(50.0));
+    }
+
+    // fGetRelayPoints_renvoieLaListe : points relais publics
+    // Reçoit : rien
+    // Renvoie : rien
+    // Pourquoi : permettre de choisir un point relais
+    @Test
+    void fGetRelayPoints_renvoieLaListe() throws Exception {
+        com.ecommerce.backend.entity.RelayPoint objRelay = new com.ecommerce.backend.entity.RelayPoint();
+        objRelay.setName("Relais API");
+        objRelay.setAddress("Rue de l'API 1");
+        objRelay.setPostalCode("5000");
+        objRelay.setCity("Namur");
+        objRelayPointRepository.save(objRelay);
+        objMockMvc.perform(get("/api/relay-points"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Relais API"))
+                .andExpect(jsonPath("$[0].city").value("Namur"));
+    }
+
+    // fMine_demandeUneSessionEtListeLesCommandesDuMembre : Mes commandes
+    // Reçoit : rien
+    // Renvoie : rien
+    // Pourquoi : 401 sans session ; avec session, uniquement les commandes du membre, sans jeton d'accès
+    @Test
+    void fMine_demandeUneSessionEtListeLesCommandesDuMembre() throws Exception {
+        objMockMvc.perform(get("/api/orders/mine")).andExpect(status().isUnauthorized());
+
+        User objUser = new User();
+        objUser.setFirstName("Camille");
+        objUser.setLastName("Martin");
+        objUser.setEmail("mine-api@exemple.be");
+        objUser.setAddress("Rue Neuve 20");
+        objUser.setPostalCode("1000");
+        objUser.setCity("Bruxelles");
+        objUser.setPasswordHash("hash");
+        objUser = objUserRepository.save(objUser);
+        MockHttpSession objSession = new MockHttpSession();
+        objSession.setAttribute("userId", objUser.getId());
+
+        objMockMvc.perform(post("/api/orders").session(objSession)
+                        .contentType(MediaType.APPLICATION_JSON).content(fBody("PAYSAFECARD", 1)))
+                .andExpect(status().isCreated());
+        objMockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(fBody("PAYSAFECARD", 1)))
+                .andExpect(status().isCreated());
+
+        objMockMvc.perform(get("/api/orders/mine").session(objSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].paymentState").value("PAID"))
+                .andExpect(jsonPath("$[0].deliveryStatus").value("PREPARATION"))
+                .andExpect(jsonPath("$[0].trackingNumber").isNotEmpty())
+                .andExpect(jsonPath("$[0].accessToken").doesNotExist());
     }
 }

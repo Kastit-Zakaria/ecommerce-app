@@ -4,6 +4,7 @@ import objApi from '../services/api';
 import useCart from '../context/useCart';
 import fFormatPrice from '../utils/formatPrice';
 import { fConsumePendingOrder, fMethodLabel } from '../utils/checkoutStorage';
+import { fFormatDate, fDeliveryStatusLabel } from '../utils/shipping';
 
 // CheckoutConfirmation : page de confirmation de commande
 // Reçoit : rien (le numéro et le jeton de la commande sont dans l'adresse)
@@ -128,6 +129,30 @@ const CheckoutConfirmation = () => {
         objMethod = <p>Moyen de paiement : <strong>{fMethodLabel(objOrder.paymentMethod)}</strong></p>;
     }
 
+    let strShippingPrice = fFormatPrice(objOrder.shipping);
+    if (objOrder.shipping === 0) {
+        strShippingPrice = 'Offerte';
+    }
+
+    let objRelay = null;
+    if (objOrder.relayPoint) {
+        objRelay = (
+            <p>Point relais : <strong>{objOrder.relayPoint.name}</strong>, {objOrder.relayPoint.address}, {objOrder.relayPoint.postalCode} {objOrder.relayPoint.city}</p>
+        );
+    }
+
+    // Date estimée, statut et suivi : seulement une fois la commande payée
+    let objTracking = null;
+    if (objOrder.trackingNumber) {
+        objTracking = (
+            <>
+                <p>Livraison prévue entre le <strong>{fFormatDate(objOrder.estimatedDeliveryFrom)}</strong> et le <strong>{fFormatDate(objOrder.estimatedDeliveryTo)}</strong></p>
+                <p>Statut de la livraison : <strong>{fDeliveryStatusLabel(objOrder.deliveryStatus)}</strong></p>
+                <p>Numéro de suivi : <strong className="checkout-page__tracking">{objOrder.trackingNumber}</strong></p>
+            </>
+        );
+    }
+
     return (
         <main className="checkout-page">
             <h1 className="checkout-page__title" ref={objHeadingRef} tabIndex={-1}>{strTitle}</h1>
@@ -146,8 +171,8 @@ const CheckoutConfirmation = () => {
                     ))}
                 </ul>
                 <p className="checkout-page__line">
-                    <span>Livraison</span>
-                    <span>{fFormatPrice(objOrder.shipping)}</span>
+                    <span>Livraison — {objOrder.shippingMethodLabel}</span>
+                    <span>{strShippingPrice}</span>
                 </p>
                 <p className="checkout-page__total">
                     <span>Total (TVA incluse)</span>
@@ -162,6 +187,9 @@ const CheckoutConfirmation = () => {
                     {objOrder.shippingAddress}<br />
                     {objOrder.email}
                 </p>
+                <p>Mode de livraison : <strong>{objOrder.shippingMethodLabel}</strong></p>
+                {objRelay}
+                {objTracking}
             </section>
 
             <Link to="/" className="checkout-page__link">Continuer mes achats</Link>

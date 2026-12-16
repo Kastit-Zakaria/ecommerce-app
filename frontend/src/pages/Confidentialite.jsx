@@ -89,6 +89,12 @@ const Confidentialite = () => {
                 en tant que responsable de traitement distinct : voir sa propre politique de confidentialité, sur le site de Stripe.
             </p>
 
+            <p>
+                Pour livrer votre commande, nous transmettons à notre <strong>transporteur</strong> les données strictement nécessaires :
+                votre nom, votre adresse de livraison (ou celle du point relais choisi), votre adresse e-mail et le numéro de suivi du colis.
+                Si vous choisissez la livraison en point relais, le point relais reçoit votre nom et le numéro de suivi pour vous remettre le colis.
+            </p>
+
             <h2 className="legal-page__heading">7. Vos droits</h2>
             <p>Vous disposez des droits suivants, que vous pouvez exercer à tout moment :</p>
             <ul>
