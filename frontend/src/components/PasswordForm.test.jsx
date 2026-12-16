@@ -109,7 +109,7 @@ describe('US6 : modification du mot de passe', () => {
         await fSubmit();
 
         expect(await screen.findByText('Votre mot de passe a été modifié.')).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('Votre mot de passe a été modifié.');
+        expect(screen.getByText('Votre mot de passe a été modifié.').closest('[role="status"]')).not.toBeNull();
         expect(objApi.put).toHaveBeenCalledTimes(1);
         expect(objApi.put).toHaveBeenCalledWith('/auth/me/password', {
             currentPassword: 'MotDePasse-1', newPassword: 'MotDePasse-2', confirmation: 'MotDePasse-2',

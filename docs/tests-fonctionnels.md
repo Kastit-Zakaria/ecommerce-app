@@ -223,7 +223,42 @@ Prérequis spécifiques : variable d'environnement STRIPE_SECRET_KEY (clé de te
 - **Client Stripe (à décrire dans la documentation technique)** : pour chaque paiement Stripe, un Customer est recherché par e-mail (ou créé) afin que le virement bancaire soit proposé aussi aux invités.
 - **Moyens de paiement Stripe à activer (à reporter dans la documentation technique)** : le code limite Stripe Checkout à la carte (crédit et débit), PayPal et le virement bancaire (`allowed_payment_method_types` : `card`, `paypal`, `customer_balance` en virement européen, pays FR : Stripe n'accepte que DE, FR, IE ou NL pour `eu_bank_transfer`, un client belge paie par virement SEPA vers un IBAN français ; ce paramètre remplace `payment_method_types`, retiré par Stripe pour Checkout). PayPal et le virement bancaire doivent être activés dans le tableau de bord Stripe pour fonctionner : un moyen non activé n'est simplement pas proposé sur la page de paiement. Aucun autre moyen (Bancontact, iDEAL…) ne peut apparaître.
 - **Tests automatiques sur H2 (à reporter dans la documentation technique)** : les tests du back tournent sur H2 en mémoire, jamais sur MariaDB ni MySQL. Ils ne détectent donc pas les différences de syntaxe SQL entre ces moteurs : le verrou `for update of` généré pour MySQL a ainsi été refusé par MariaDB au retour de Stripe alors que tous les tests passaient. Le dialecte Hibernate est maintenant fixé par `DB_DIALECT` (MariaDB par défaut). Évolution recommandée : exécuter les tests d'intégration sur le moteur réel (conteneur MariaDB). En attendant, les scénarios TF-US10 sur la vraie base restent indispensables.
-- **Frais de livraison** : fixés à 0 € dans l'attente de l'US11 (point de remplacement unique : OrderService.fComputeShipping).
+- **Frais de livraison** : calculés par le serveur depuis l'US11 (voir les limites de l'US11).
+
+## US11 — Livraison
+
+Prérequis spécifiques : script SQL de l'US11 exécuté dans phpMyAdmin (table relay_points, colonnes de livraison de orders) ; clé de test Stripe définie ; cartes de test de Stripe uniquement.
+
+| ID | US | Étapes | Résultat attendu | Résultat obtenu | Statut |
+|----|----|--------|------------------|-----------------|--------|
+| TF-US11-01 | US11 | 1. Ajouter un article à 20 € au panier puis ouvrir « Ma commande ». | Deux modes sont proposés : « Livraison à domicile — 4,95 € » (2 à 4 jours ouvrables, sélectionné par défaut) et « Point relais — 3,95 € » (3 à 5 jours ouvrables) ; aucune marque de transporteur. Le récapitulatif affiche une ligne « Livraison » et un total égal aux articles plus les frais. |  |  |
+| TF-US11-02 | US11 | 1. Choisir « Point relais ». | Une liste « Point relais » apparaît (nom, adresse belge) ; le total est recalculé avec 3,95 €. |  |  |
+| TF-US11-03 | US11 | 1. Avec 20 € d'articles, choisir « Point relais » sans sélectionner de point puis valider. | La validation est bloquée : le champ « Point relais » est signalé et reçoit le focus. |  |  |
+| TF-US11-04 | US11 | 1. Avoir exactement 50,00 € d'articles. 2. Ouvrir « Ma commande ». | Les deux modes affichent « Offerte » ; la ligne « Livraison » indique « Offerte » et le total vaut 50,00 €. |  |  |
+| TF-US11-05 | US11 | 1. Avoir 49,99 € d'articles (ou 49,90 € avec le produit à ce prix). 2. Ouvrir « Ma commande ». | La livraison reste payante (4,95 € ou 3,95 €). |  |  |
+| TF-US11-06 | US11 | 1. Saisir le code postal « 75008 » (ou « 123 ») puis valider. | Le serveur refuse : « La livraison n'est assurée qu'en Belgique : saisissez un code postal belge à 4 chiffres. » ; le focus va sur le champ Code postal ; aucune commande n'est créée en base. |  |  |
+| TF-US11-07 | US11 | 1. Payer avec la carte de test 4242 4242 4242 4242 en livraison à domicile sous 50 €. | La page Stripe affiche les articles et une ligne « Livraison » de 4,95 € ; le montant total payé est celui du site. |  |  |
+| TF-US11-08 | US11 | 1. Payer avec Paysafecard (simulé) en point relais. | Même total que sur la page de commande, commande payée, confirmation affichée. |  |  |
+| TF-US11-09 | US11 | 1. Après un paiement réussi, lire la confirmation. | La confirmation affiche : le mode de livraison, la ligne « Livraison » avec les frais (ou « Offerte »), le point relais (nom et adresse) le cas échéant, « Livraison prévue entre le … et le … » (jours ouvrables, jamais un samedi ni un dimanche), le statut « En préparation » et un numéro de suivi « SERA-… ». |  |  |
+| TF-US11-10 | US11 | 1. Passer deux commandes payées. 2. Comparer les numéros de suivi. | Les numéros sont différents, au format « SERA- » suivi de 12 caractères, non devinables. En base : orders.tracking_number unique, delivery_status = PREPARATION, estimated_delivery_date renseignée (date la plus tardive). |  |  |
+| TF-US11-11 | US11 | 1. Payer par virement bancaire (paiement non encore reçu), puis ouvrir la confirmation. | Pas de date ni de numéro de suivi tant que le paiement n'est pas confirmé ; ils apparaissent quand la commande passe à « payée ». |  |  |
+| TF-US11-12 | US11 | 1. Avec le navigateur, modifier la requête de commande pour y mettre des frais ou un prix différent. | Le serveur ignore ces valeurs : les frais et le total sont recalculés en base (le corps de la requête ne contient aucun prix). |  |  |
+| TF-US11-13 | US11 | 1. Se connecter, passer une commande, ouvrir « Mon compte ». | La section « Mes commandes » liste la commande : date, total, paiement, livraison et numéro de suivi, de la plus récente à la plus ancienne. |  |  |
+| TF-US11-14 | US11 | 1. Se connecter avec un compte sans commande. | La section « Mes commandes » affiche « Vous n'avez pas encore passé de commande avec ce compte. » |  |  |
+| TF-US11-15 | US11 | 1. Passer une commande sans être connecté, puis se connecter et ouvrir « Mon compte ». | La commande passée sans compte n'apparaît pas dans « Mes commandes » (limite connue). |  |  |
+| TF-US11-16 | US11 | 1. Naviguer au clavier sur « Ma commande » : modes de livraison, point relais, bouton. | Les choix sont atteignables au clavier, étiquetés, avec un focus visible ; les erreurs sont annoncées (role alert) et le focus va sur le champ concerné. |  |  |
+| TF-US11-17 | US11 | 1. Lire le bandeau du site, la réassurance et le pied de page. | « Livraison offerte dès 50 € · Retours sous 14 jours » ; moyens de paiement « Carte, PayPal, virement » ; plus aucune mention de Bancontact ni de retours gratuits. |  |  |
+| TF-US11-18 | US11 | 1. Ouvrir les CGV (rubrique Livraison) puis la page Confidentialité. | Les CGV indiquent la zone (Belgique), les deux modes et leurs frais, les délais en jours ouvrables, la livraison offerte dès 50 € d'articles, le transfert des risques à la livraison, l'invitation à signaler un colis abîmé sous 7 jours (sans préjudice de la garantie légale de deux ans) et à nous contacter 7 jours après la date prévue ; la confidentialité précise la transmission de l'adresse au transporteur. |  |  |
+| TF-US11-19 | US11 | 1. En base, relire la commande payée. | Colonnes shipping_method, shipping_cost, relay_point_id (si point relais), estimated_delivery_date, delivery_status et tracking_number renseignées ; total_amount = articles + shipping_cost. |  |  |
+
+### Limites connues et évolutions recommandées (US11)
+
+- **Commandes passées sans compte** : elles n'apparaissent pas dans « Mes commandes ». Évolution recommandée : rattacher les commandes d'invité à un compte créé ensuite avec la même adresse e-mail.
+- **Jours fériés belges** : les jours ouvrables excluent les week-ends mais pas les jours fériés ; la date estimée peut donc être légèrement optimiste autour de ces jours.
+- **Statuts SHIPPED et DELIVERED** : la méthode de service existe (OrderService.fUpdateDeliveryStatus, avec contrôle des transitions) mais aucune interface ne l'utilise avant l'US13 (gestionnaire).
+- **Points relais** : liste courte gérée en base (table relay_points), sans carte ni recherche par code postal. Évolution recommandée : recherche par proximité.
+- **Retours** : aucun retour gratuit n'est géré ; le droit de rétractation de 14 jours est décrit dans les CGV.
+- **Tests sur H2** : les tests automatiques ne détectent pas les différences de syntaxe MariaDB ; les scénarios TF-US11 sur la vraie base restent nécessaires.
 
 ## Obligations légales — pages légales
 

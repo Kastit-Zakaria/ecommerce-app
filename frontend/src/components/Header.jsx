@@ -177,7 +177,7 @@ const Header = ({ objSelectedCategory, fOnSelectCategory }) => {
         <>
             {/* Bandeau d'annonce : défile avec la page */}
             <div className="announcement">
-                Livraison offerte dès 50 € · Retours gratuits
+                Livraison offerte dès 50 € · Retours sous 14 jours
             </div>
 
             {/* Navigation : reste collée en haut de l'écran */}

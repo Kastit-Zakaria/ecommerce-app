@@ -4,6 +4,7 @@ import com.ecommerce.backend.entity.Order;
 import com.ecommerce.backend.entity.OrderItem;
 import com.ecommerce.backend.entity.Payment;
 import com.ecommerce.backend.entity.Product;
+import com.ecommerce.backend.entity.RelayPoint;
 import com.ecommerce.backend.entity.Size;
 import com.ecommerce.backend.entity.User;
 import com.ecommerce.backend.payment.PaymentGateway;
@@ -26,6 +27,7 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,9 +41,6 @@ import java.util.regex.Pattern;
 public class OrderService {
 
     private static final Logger OBJ_LOGGER = LoggerFactory.getLogger(OrderService.class);
-
-    // Frais de livraison : 0 pour l'instant, à remplacer par le calcul de l'US11 (fComputeShipping)
-    public static final BigDecimal BD_SHIPPING_AMOUNT = BigDecimal.ZERO;
 
     // Moyens de paiement proposés à l'étape de commande
     public static final String STR_METHOD_STRIPE = "STRIPE";
@@ -68,7 +67,8 @@ public class OrderService {
 
     // CheckoutRequest : corps JSON de la commande
     public record CheckoutRequest(String email, String fullName, String address, String postalCode, String city,
-                                  String paymentMethod, List<OrderLineRequest> items) {
+                                  String paymentMethod, String shippingMethod, Long relayPointId,
+                                  List<OrderLineRequest> items) {
     }
 
     // CreatedOrder : réponse à la création ; strRedirectUrl est la page Stripe (vide pour Paysafecard)
@@ -80,10 +80,23 @@ public class OrderService {
                                 BigDecimal lineTotal) {
     }
 
+    // RelayPointView : le point relais choisi, tel qu'il est affiché
+    public record RelayPointView(String name, String address, String postalCode, String city) {
+    }
+
     // OrderView : une commande affichable (prix relus en base, jamais ceux du navigateur)
+    // estimatedDeliveryFrom et estimatedDeliveryTo : fourchette « livraison prévue entre le … et le … » (vides avant paiement)
     public record OrderView(Long id, String status, String paymentState, String paymentMethod, BigDecimal subtotal,
                             BigDecimal shipping, BigDecimal total, String email, String shippingName,
-                            String shippingAddress, LocalDateTime createdAt, List<OrderLineView> items) {
+                            String shippingAddress, LocalDateTime createdAt, List<OrderLineView> items,
+                            String shippingMethod, String shippingMethodLabel, RelayPointView relayPoint,
+                            LocalDate estimatedDeliveryFrom, LocalDate estimatedDeliveryTo, String deliveryStatus,
+                            String trackingNumber) {
+    }
+
+    // OrderSummary : une ligne de « Mes commandes »
+    public record OrderSummary(Long id, LocalDateTime createdAt, BigDecimal total, String status, String paymentState,
+                               String deliveryStatus, String trackingNumber) {
     }
 
     private final OrderRepository objOrderRepository;
@@ -91,6 +104,7 @@ public class OrderService {
     private final ProductRepository objProductRepository;
     private final UserRepository objUserRepository;
     private final PaymentGateway objPaymentGateway;
+    private final ShippingService objShippingService;
     // Transactions courtes et explicites : l'appel à Stripe ne se fait jamais dans une transaction ouverte
     private final TransactionTemplate objTransaction;
 
@@ -104,21 +118,15 @@ public class OrderService {
     // Pourquoi : donner au service accès aux commandes, au stock et à Stripe (simulé dans les tests)
     public OrderService(OrderRepository objOrderRepository, PaymentRepository objPaymentRepository,
                         ProductRepository objProductRepository, UserRepository objUserRepository,
-                        PaymentGateway objPaymentGateway, PlatformTransactionManager objTransactionManager) {
+                        PaymentGateway objPaymentGateway, ShippingService objShippingService,
+                        PlatformTransactionManager objTransactionManager) {
         this.objOrderRepository = objOrderRepository;
         this.objPaymentRepository = objPaymentRepository;
         this.objProductRepository = objProductRepository;
         this.objUserRepository = objUserRepository;
         this.objPaymentGateway = objPaymentGateway;
+        this.objShippingService = objShippingService;
         this.objTransaction = new TransactionTemplate(objTransactionManager);
-    }
-
-    // fComputeShipping : calcule les frais de livraison
-    // Reçoit : bdSubtotal, le sous-total des articles
-    // Renvoie : le montant des frais de livraison (0 pour l'instant)
-    // Pourquoi : un seul endroit à remplacer quand l'US11 définira les frais
-    BigDecimal fComputeShipping(BigDecimal bdSubtotal) {
-        return BD_SHIPPING_AMOUNT;
     }
 
     // PendingOrder : ce qu'il faut garder d'une commande enregistrée pour poursuivre hors de la transaction
@@ -143,6 +151,9 @@ public class OrderService {
         String strAddress = fCleanRequired(objRequest.address(), "address", 255);
         String strPostalCode = fCleanRequired(objRequest.postalCode(), "postalCode", 10);
         String strCity = fCleanRequired(objRequest.city(), "city", 100);
+        // Livraison en Belgique uniquement, et mode de livraison connu
+        objShippingService.fCheckBelgianPostalCode(strPostalCode);
+        DeliveryMethod objDelivery = objShippingService.fParseMethod(objRequest.shippingMethod());
 
         String strMethod = objRequest.paymentMethod();
         if (!STR_METHOD_STRIPE.equals(strMethod) && !STR_METHOD_PAYSAFECARD.equals(strMethod)) {
@@ -159,7 +170,11 @@ public class OrderService {
 
         // Étape 1 : enregistrement de la commande (transaction validée avant l'appel à Stripe)
         PendingOrder objPending = objTransaction.execute(objStatus -> {
-            Order objOrder = fBuildOrder(objLines);
+            RelayPoint objRelay = null;
+            if (objDelivery == DeliveryMethod.RELAY) {
+                objRelay = objShippingService.fFindRelayPoint(objRequest.relayPointId());
+            }
+            Order objOrder = fBuildOrder(objLines, objDelivery, objRelay);
             objOrder.setCustomerEmail(strEmail.toLowerCase());
             objOrder.setShippingName(strFullName);
             objOrder.setShippingAddress(strAddress + "\n" + strPostalCode + " " + strCity);
@@ -304,6 +319,11 @@ public class OrderService {
                 objProduct.setStock(objProduct.getStock() - objQuantities.get(objProduct.getId()));
             }
             objOrder.setStatus(Order.STR_PAID);
+            // Livraison : statut, numéro de suivi et date estimée sont posés au paiement
+            objOrder.setDeliveryStatus(Order.STR_PREPARATION);
+            objOrder.setTrackingNumber(objShippingService.fNewTrackingNumber());
+            objOrder.setEstimatedDeliveryDate(objShippingService.fLatestDeliveryDate(
+                    DeliveryMethod.valueOf(objOrder.getShippingMethod()), LocalDate.now()));
         } else if (blRealPayment) {
             // Cas limite connu : le dernier article a été vendu entre-temps ; le paiement doit être remboursé
             OBJ_LOGGER.error("Commande {} payée mais stock insuffisant : remboursement à effectuer.", objOrder.getId());
@@ -355,10 +375,11 @@ public class OrderService {
 
     // fBuildOrder : construit la commande avec les prix et le stock relus en base
     // Reçoit : objLines, les lignes contrôlées
-    // Renvoie : une commande non enregistrée (lignes et total calculés) ; 409 si un produit a disparu ou si le stock manque,
-    //           400 si la taille n'existe pas pour ce produit
-    // Pourquoi : ne jamais faire confiance au navigateur pour les prix, les produits ni le stock
-    private Order fBuildOrder(Map<String, OrderLineRequest> objLines) {
+    //          objDelivery (mode de livraison), objRelay (point relais choisi, ou null)
+    // Renvoie : une commande non enregistrée (lignes, frais de livraison et total calculés) ; 409 si un produit a disparu
+    //           ou si le stock manque, 400 si la taille n'existe pas pour ce produit
+    // Pourquoi : ne jamais faire confiance au navigateur pour les prix, les frais, les produits ni le stock
+    private Order fBuildOrder(Map<String, OrderLineRequest> objLines, DeliveryMethod objDelivery, RelayPoint objRelay) {
         List<Long> tbProductIds = new ArrayList<>();
         for (OrderLineRequest objLine : objLines.values()) {
             if (!tbProductIds.contains(objLine.productId())) {
@@ -405,7 +426,11 @@ public class OrderService {
             bdSubtotal = bdSubtotal.add(objProduct.getPrice().multiply(BigDecimal.valueOf(objLine.quantity())));
         }
 
-        objOrder.setTotalAmount(bdSubtotal.add(fComputeShipping(bdSubtotal)).setScale(2, RoundingMode.HALF_UP));
+        BigDecimal bdShipping = objShippingService.fComputeCost(objDelivery, bdSubtotal);
+        objOrder.setShippingMethod(objDelivery.name());
+        objOrder.setShippingCost(bdShipping);
+        objOrder.setRelayPoint(objRelay);
+        objOrder.setTotalAmount(bdSubtotal.add(bdShipping).setScale(2, RoundingMode.HALF_UP));
         return objOrder;
     }
 
@@ -415,15 +440,14 @@ public class OrderService {
     // Pourquoi : le montant payé chez Stripe doit être exactement le total calculé par le serveur
     private List<PaymentGateway.CheckoutLine> fBuildCheckoutLines(Order objOrder) {
         List<PaymentGateway.CheckoutLine> tbLines = new ArrayList<>();
-        BigDecimal bdSubtotal = BigDecimal.ZERO;
         for (OrderItem objItem : objOrder.getItems()) {
             String strName = objItem.getProduct().getName() + " (taille " + objItem.getSize().getLabel() + ")";
             tbLines.add(new PaymentGateway.CheckoutLine(strName, fToCents(objItem.getUnitPrice()), objItem.getQuantity()));
-            bdSubtotal = bdSubtotal.add(objItem.getUnitPrice().multiply(BigDecimal.valueOf(objItem.getQuantity())));
         }
-        BigDecimal bdShipping = objOrder.getTotalAmount().subtract(bdSubtotal);
+        // Les frais sont envoyés à Stripe comme une ligne « Livraison » ; aucune ligne si la livraison est offerte
+        BigDecimal bdShipping = objOrder.getShippingCost();
         if (bdShipping.signum() > 0) {
-            tbLines.add(new PaymentGateway.CheckoutLine("Frais de livraison", fToCents(bdShipping), 1));
+            tbLines.add(new PaymentGateway.CheckoutLine("Livraison", fToCents(bdShipping), 1));
         }
         return tbLines;
     }
@@ -446,9 +470,53 @@ public class OrderService {
         if (objPayment != null) {
             strMethod = objPayment.getPaymentMethod();
         }
+        DeliveryMethod objDelivery = DeliveryMethod.valueOf(objOrder.getShippingMethod());
+        RelayPointView objRelayView = null;
+        if (objOrder.getRelayPoint() != null) {
+            RelayPoint objRelay = objOrder.getRelayPoint();
+            objRelayView = new RelayPointView(objRelay.getName(), objRelay.getAddress(), objRelay.getPostalCode(), objRelay.getCity());
+        }
+        LocalDate dtTo = objOrder.getEstimatedDeliveryDate();
+        LocalDate dtFrom = null;
+        if (dtTo != null) {
+            dtFrom = objShippingService.fEarliestDeliveryDate(objDelivery, dtTo);
+        }
         return new OrderView(objOrder.getId(), objOrder.getStatus(), strState, strMethod, bdSubtotal,
-                objOrder.getTotalAmount().subtract(bdSubtotal), objOrder.getTotalAmount(), objOrder.getCustomerEmail(),
-                objOrder.getShippingName(), objOrder.getShippingAddress(), objOrder.getCreatedAt(), tbLines);
+                objOrder.getShippingCost(), objOrder.getTotalAmount(), objOrder.getCustomerEmail(),
+                objOrder.getShippingName(), objOrder.getShippingAddress(), objOrder.getCreatedAt(), tbLines,
+                objDelivery.name(), objDelivery.fGetLabel(), objRelayView, dtFrom, dtTo, objOrder.getDeliveryStatus(),
+                objOrder.getTrackingNumber());
+    }
+
+    // fListOrdersOf : liste les commandes d'un membre
+    // Reçoit : lngUserId, l'identifiant du membre connecté
+    // Renvoie : ses commandes, de la plus récente à la plus ancienne, sans les commandes annulées
+    // Pourquoi : alimenter « Mes commandes » ; les commandes passées sans compte n'y figurent pas (rattachement par
+    //            e-mail : évolution recommandée)
+    @Transactional(readOnly = true)
+    public List<OrderSummary> fListOrdersOf(Long lngUserId) {
+        List<OrderSummary> tbSummaries = new ArrayList<>();
+        for (Order objOrder : objOrderRepository.findByUserIdAndStatusNotOrderByCreatedAtDesc(lngUserId, Order.STR_CANCELLED)) {
+            tbSummaries.add(new OrderSummary(objOrder.getId(), objOrder.getCreatedAt(), objOrder.getTotalAmount(),
+                    objOrder.getStatus(), fStateOf(objOrder), objOrder.getDeliveryStatus(), objOrder.getTrackingNumber()));
+        }
+        return tbSummaries;
+    }
+
+    // fUpdateDeliveryStatus : fait avancer le statut de livraison d'une commande payée
+    // Reçoit : lngOrderId (numéro de la commande), strNewStatus (SHIPPED ou DELIVERED)
+    // Renvoie : rien ; erreur 404 si la commande n'existe pas, 409 si elle n'est pas payée ou si le passage n'est pas permis
+    // Pourquoi : méthode prévue pour le gestionnaire (US13) ; aucune interface ni route n'existe pour l'instant
+    @Transactional
+    public void fUpdateDeliveryStatus(Long lngOrderId, String strNewStatus) {
+        Order objOrder = objOrderRepository.fFindByIdForUpdate(lngOrderId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable."));
+        if (!Order.STR_PAID.equals(objOrder.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La commande n'est pas payée.");
+        }
+        objShippingService.fCheckStatusChange(objOrder.getDeliveryStatus(), strNewStatus);
+        objOrder.setDeliveryStatus(strNewStatus);
+        objOrderRepository.save(objOrder);
     }
 
     // fStateOf : état de paiement d'une commande selon son statut

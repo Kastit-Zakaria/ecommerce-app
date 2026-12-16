@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -54,6 +55,19 @@ public class OrderController {
             lngUserId = lngSessionUserId;
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(objOrderService.fCreateOrder(objRequest, lngUserId));
+    }
+
+    // fMine : liste les commandes du membre connecté (GET /api/orders/mine)
+    // Reçoit : objHttpRequest (pour lire la session)
+    // Renvoie : 200 avec la liste { id, createdAt, total, status, paymentState, deliveryStatus, trackingNumber } ; 401 sans session
+    // Pourquoi : alimenter « Mes commandes » dans Mon compte
+    @GetMapping("/mine")
+    public ResponseEntity<List<OrderService.OrderSummary>> fMine(HttpServletRequest objHttpRequest) {
+        HttpSession objSession = objHttpRequest.getSession(false);
+        if (objSession == null || !(objSession.getAttribute(STR_SESSION_USER_ID) instanceof Long lngUserId)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Non connecté.");
+        }
+        return ResponseEntity.ok(objOrderService.fListOrdersOf(lngUserId));
     }
 
     // fGet : lit une commande (GET /api/orders/{id}?token=...)

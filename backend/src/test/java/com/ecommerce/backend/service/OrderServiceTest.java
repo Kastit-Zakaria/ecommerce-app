@@ -113,7 +113,7 @@ class OrderServiceTest {
     // Pourquoi : n'écrire dans chaque test que ce qui change
     private CheckoutRequest fRequest(String strMethod, List<OrderLineRequest> tbLines) {
         return new CheckoutRequest("Visiteur@Exemple.be", "Camille Martin", "Rue Neuve 20", "1000", "Bruxelles",
-                strMethod, tbLines);
+                strMethod, "HOME", null, tbLines);
     }
 
     // fLine : fabrique une ligne de panier
@@ -209,11 +209,11 @@ class OrderServiceTest {
         List<OrderLineRequest> tbLines = List.of(fLine(objPolo, objSizeM, 1));
         FieldErrorException objEmail = assertThrows(FieldErrorException.class, () ->
                 objOrderService.fCreateOrder(new CheckoutRequest("pas-un-email", "Camille", "Rue", "1000", "Bruxelles",
-                        "STRIPE", tbLines), null));
+                        "STRIPE", "HOME", null, tbLines), null));
         assertEquals("email", objEmail.fGetField());
         FieldErrorException objAddress = assertThrows(FieldErrorException.class, () ->
                 objOrderService.fCreateOrder(new CheckoutRequest("a@b.be", "Camille", " ", "1000", "Bruxelles",
-                        "STRIPE", tbLines), null));
+                        "STRIPE", "HOME", null, tbLines), null));
         assertEquals("address", objAddress.fGetField());
         FieldErrorException objMethod = assertThrows(FieldErrorException.class, () ->
                 objOrderService.fCreateOrder(fRequest("BITCOIN", tbLines), null));

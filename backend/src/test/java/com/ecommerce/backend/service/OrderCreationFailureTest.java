@@ -96,7 +96,7 @@ class OrderCreationFailureTest {
 
         ResponseStatusException objError = assertThrows(ResponseStatusException.class, () ->
                 objOrderService.fCreateOrder(new CheckoutRequest("client@exemple.be", "Camille Martin", "Rue Neuve 20",
-                        "1000", "Bruxelles", "STRIPE",
+                        "1000", "Bruxelles", "STRIPE", "HOME", null,
                         List.of(new OrderLineRequest(objProduct.getId(), objSize.getId(), 2))), null));
 
         assertEquals(HttpStatus.BAD_GATEWAY, objError.getStatusCode());

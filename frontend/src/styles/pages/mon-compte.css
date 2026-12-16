@@ -68,3 +68,38 @@
 .account-page__subtitle { margin: 0 0 24px; font-size: 22px; font-weight: 300; letter-spacing: 0.04em; text-transform: uppercase; }
 .account-page__hint { grid-column: 2; margin: -8px 0 0; font-size: 13px; }
 @media (max-width: 600px) { .account-page__hint { grid-column: 1; margin: 0; } }
+
+/* Section « Mes commandes » */
+.account-orders {
+    margin-top: 40px;
+}
+
+.account-orders__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.account-orders__table th,
+.account-orders__table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.account-orders__caption {
+    margin-bottom: 8px;
+    text-align: left;
+    color: var(--color-muted);
+}
+
+.account-orders__tracking {
+    font-family: monospace;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 700px) {
+    .account-orders {
+        overflow-x: auto;
+    }
+}

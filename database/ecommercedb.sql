@@ -94,7 +94,13 @@ CREATE TABLE `orders` (
   `customer_email` varchar(255) NOT NULL,
   `shipping_name` varchar(200) NOT NULL,
   `stripe_session_id` varchar(255) DEFAULT NULL,
-  `access_token` varchar(64) NOT NULL
+  `access_token` varchar(64) NOT NULL,
+  `shipping_method` varchar(20) NOT NULL,
+  `shipping_cost` decimal(10,2) NOT NULL,
+  `relay_point_id` bigint(20) DEFAULT NULL,
+  `estimated_delivery_date` date DEFAULT NULL,
+  `delivery_status` varchar(20) DEFAULT NULL,
+  `tracking_number` varchar(30) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -256,6 +262,32 @@ INSERT INTO `product_types` (`id`, `name`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `relay_points`
+--
+
+CREATE TABLE `relay_points` (
+  `id` bigint(20) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `address` varchar(255) NOT NULL,
+  `postal_code` varchar(10) NOT NULL,
+  `city` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `relay_points`
+--
+
+INSERT INTO `relay_points` (`id`, `name`, `address`, `postal_code`, `city`) VALUES
+(1, 'Librairie du Centre', 'Rue Neuve 45', '1000', 'Bruxelles'),
+(2, 'Presse Saint-Michel', 'Avenue Louise 210', '1050', 'Ixelles'),
+(3, 'Relais Korenmarkt', 'Korenmarkt 12', '9000', 'Gand'),
+(4, 'Tabac de la Meuse', 'Rue Féronstrée 88', '4000', 'Liège'),
+(5, 'Relais Meir', 'Meir 70', '2000', 'Anvers'),
+(6, 'Papeterie Sambre', 'Rue de la Montagne 15', '5000', 'Namur');
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `sizes`
 --
 
@@ -338,7 +370,9 @@ ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uk_orders_access_token` (`access_token`),
   ADD UNIQUE KEY `uk_orders_stripe_session` (`stripe_session_id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD UNIQUE KEY `uk_orders_tracking_number` (`tracking_number`),
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `relay_point_id` (`relay_point_id`);
 
 --
 -- Index pour la table `order_items`
@@ -378,6 +412,12 @@ ALTER TABLE `product_sizes`
 ALTER TABLE `product_types`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `name` (`name`);
+
+--
+-- Index pour la table `relay_points`
+--
+ALTER TABLE `relay_points`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Index pour la table `sizes`
@@ -446,6 +486,12 @@ ALTER TABLE `product_types`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
+-- AUTO_INCREMENT pour la table `relay_points`
+--
+ALTER TABLE `relay_points`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
 -- AUTO_INCREMENT pour la table `sizes`
 --
 ALTER TABLE `sizes`
@@ -465,7 +511,8 @@ ALTER TABLE `users`
 -- Contraintes pour la table `orders`
 --
 ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`relay_point_id`) REFERENCES `relay_points` (`id`);
 
 --
 -- Contraintes pour la table `order_items`
